@@ -37,7 +37,7 @@ esac
         return combined
     count=0
     for rid,(os_name,cpu,arch) in RIDS.items():
-        name=f"CoopHarbor-Preview-{VERSION}-{rid}"
+        name=f"CoopHarbor-{VERSION}-{rid.replace('osx-', 'macos-')}"
         folder=args.fixture/rid
         folder.mkdir()
         with tarfile.open(args.archives/(name+".tar.gz")) as archive:

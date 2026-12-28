@@ -2,7 +2,7 @@
 
 This is a read-only planning interface, not a game host.
 
-1. Choose the archive for your operating system and CPU. Verify its checksum against `SHA256SUMS-Unix.txt`.
+1. Choose the archive for your operating system and CPU. Verify its checksum against `SHA256SUMS`.
 2. Install [ASP.NET Core Runtime 10.0](https://dotnet.microsoft.com/download/dotnet/10.0). Both Microsoft.NETCore.App and Microsoft.AspNetCore.App 10.0 are required.
 3. Extract the archive, open a terminal in the extracted folder and run:
 

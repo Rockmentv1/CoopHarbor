@@ -4,7 +4,7 @@ An early, read-only preview of the cross-platform interface. Linux x64 can prepa
 
 **Requirements:** ASP.NET Core Runtime 10.0 for your OS and architecture. The packages use managed .NET assemblies rather than a native launcher. No SDK or administrator rights are needed.
 
-Download the archive for your platform and extract it. Open a terminal in the extracted directory:
+Download the matching Linux or macOS archive from Releases and verify it against SHA256SUMS. The Windows preview can be built from source; the Windows release installer is the separate desktop game-server manager. Extract the archive and open a terminal in the extracted directory:
 
 ```sh
 dotnet CoopHarbor.CrossPlatform.dll diagnose

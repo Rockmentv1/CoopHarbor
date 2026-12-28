@@ -89,7 +89,7 @@ def main():
                 raise ValueError("Shell scripts require LF line endings")
         payload["platform.txt"] = (rid + "\n").encode()
         payload["SHA256SUMS"] = "".join(f"{sha(data)}  {name}\n" for name, data in sorted(payload.items())).encode()
-        release_root = f"CoopHarbor-Preview-{VERSION}-{rid}"
+        release_root = f"CoopHarbor-{VERSION}-{rid.replace('osx-', 'macos-')}"
         result[release_root + ".tar.gz"] = archive_bytes(payload, release_root)
     args.out.mkdir(parents=False, exist_ok=False)
     for name, data in result.items():

@@ -85,7 +85,7 @@ $configSha=Sha $AppConfig
 $licenseSha=Sha $LicensePath
 $gen=Join-Path $OutputDirectory 'SetupPayload.g.cs'
 $maintenance=Join-Path $OutputDirectory 'CoopHarbor-Maintenance.exe'
-$installer=Join-Path $OutputDirectory ("CoopHarbor-Setup-v"+$Version+$(if($Fixture){'-FIXTURE'})+".exe")
+$installer=Join-Path $OutputDirectory ("CoopHarbor-"+$Version+"-windows-x64"+$(if($Fixture){'-FIXTURE'})+".exe")
 function Write-Constants([string]$maintSha) {
  $lines=@(
  'namespace RockmenSetup { internal static class ReleaseInfo {',

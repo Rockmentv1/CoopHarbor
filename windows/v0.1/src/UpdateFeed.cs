@@ -39,7 +39,7 @@ namespace Rockmen {
    var dto=new JavaScriptSerializer{MaxJsonLength=MaxJson,RecursionLimit=30}.Deserialize<ReleaseDto>(json);
    Require(dto!=null&&dto.draft==false&&dto.prerelease==false,"Нет стабильного релиза для Windows.");
    Version v=ParseTag(dto.tag_name);if(v<=installed)return null;
-   string n="CoopHarbor-Setup-"+dto.tag_name+".exe";Require(dto.assets!=null&&dto.assets.Length<=250,"Неверный список файлов релиза.");
+   string n="CoopHarbor-"+dto.tag_name.Substring(1)+"-windows-x64.exe";Require(dto.assets!=null&&dto.assets.Length<=250,"Неверный список файлов релиза.");
    var a=Exact(dto,n,MaxInstaller);var sums=Exact(dto,ManifestName,MaxManifest);
    return new Offer{Tag=dto.tag_name,Name=n,Hash=a.digest.Substring(7).ToLowerInvariant(),Size=(int)a.size,SumsHash=sums.digest.Substring(7).ToLowerInvariant(),SumsSize=(int)sums.size,Version=v};
   }

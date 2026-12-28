@@ -17,7 +17,7 @@ namespace Rockmen {
   internal static int Run(){
    string root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"v0.1","tests","updater-"+Guid.NewGuid().ToString("N").Substring(0,8));
    try{
-    Directory.CreateDirectory(root);count=0;string tag="v10.22.1";string name="CoopHarbor-Setup-"+tag+".exe";byte[] bytes=Encoding.UTF8.GetBytes("synthetic archive; not executable");string sha=UpdateFeed.Hash(bytes);
+    Directory.CreateDirectory(root);count=0;string tag="v10.22.1";string name="CoopHarbor-"+tag.Substring(1)+"-windows-x64.exe";byte[] bytes=Encoding.UTF8.GetBytes("synthetic archive; not executable");string sha=UpdateFeed.Hash(bytes);
     byte[] sums=Encoding.UTF8.GetBytes(sha+"  "+name+"\n");
     var dto=new UpdateFeed.ReleaseDto{tag_name=tag,draft=false,prerelease=false,assets=new[]{
       new UpdateFeed.AssetDto{name=name,size=bytes.Length,state="uploaded",digest="sha256:"+sha,browser_download_url=UpdateFeed.Base+tag+"/"+name},
@@ -35,7 +35,7 @@ namespace Rockmen {
     Ok(before==System.Net.ServicePointManager.SecurityProtocol,"other traffic protocol settings unchanged");
     string old=dto.assets[0].digest;dto.assets[0].digest=null;Reject(()=>parse(),"missing digest");dto.assets[0].digest=old;
     string oldurl=dto.assets[0].browser_download_url;dto.assets[0].browser_download_url="https://example.invalid/file";Reject(()=>parse(),"wrong release URL");dto.assets[0].browser_download_url=oldurl;
-    var assets=dto.assets;dto.assets=new[]{assets[0],assets[0],assets[1]};Reject(()=>parse(),"duplicate");dto.assets=new[]{assets[0]};Reject(()=>parse(),"missing manifest");dto.assets=assets;
+    var assets=dto.assets;string canonical=assets[0].name;assets[0].name="CoopHarbor-Setup-"+tag+".exe";Reject(()=>parse(),"legacy naming not offered");assets[0].name="CoopHarbor-"+tag.Substring(1)+"-linux-x64.tar.gz";Reject(()=>parse(),"wrong platform not offered");assets[0].name=canonical;dto.assets=new[]{assets[0],assets[0],assets[1]};Reject(()=>parse(),"duplicate");dto.assets=new[]{assets[0]};Reject(()=>parse(),"missing manifest");dto.assets=assets;
     Ok(UpdateFeed.AllowedRedirect(new Uri("https://release-assets.githubusercontent.com/download")),"github storage");
     foreach(string u in new[]{"http://release-assets.githubusercontent.com/a","https://valid.example.org/a","https://release-assets.githubusercontent.com:8080/a","https://name@objects.githubusercontent.com/a"})Ok(!UpdateFeed.AllowedRedirect(new Uri(u)),"redirect fail closed");
     byte[] bad=(byte[])sums.Clone();bad[0]=(byte)'Z';Reject(()=>UpdateFeed.VerifyManifest(o,bad),"bad manifest digest");
