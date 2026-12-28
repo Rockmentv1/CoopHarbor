@@ -3,7 +3,7 @@ No machine changes beyond a new output directory; no downloads.
 """
 import argparse, gzip, hashlib, io, pathlib, re, tarfile, zipfile
 
-VERSION = "0.1.2"
+VERSION = "0.1"
 RIDS = ("linux-x64", "linux-arm64", "osx-x64", "osx-arm64")
 APP_FILES = (
     "CoopHarbor.CrossPlatform.dll",

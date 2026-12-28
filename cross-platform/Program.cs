@@ -127,7 +127,7 @@ static class Program {
   app.MapGet("/",()=>Results.Content(WebUi.Html,"text/html; charset=utf-8"));
   app.MapGet("/app.js",()=>Results.Content(WebUi.Js,"text/javascript; charset=utf-8"));
   app.MapGet("/app.css",()=>Results.Content(WebUi.Css,"text/css; charset=utf-8"));
-  app.MapGet("/api/status",()=>{Diagnostics.Add("request_ok","status");return Results.Json(new{version="0.1.2-cp",platform=PlatformInfo.Current(),mode="read-only-planner",canExecute=false,games=Planner.Games},Json);});app.MapPost("/api/update-check",(Func<HttpContext,Task<IResult>>)(async ctx=>Results.Json(await PreviewUpdates.Check(ctx.RequestAborted),Json)));app.MapGet("/api/diagnostics",()=>{Diagnostics.Add("request_ok","diagnostics");return Results.File(JsonSerializer.SerializeToUtf8Bytes(Diagnostics.Snapshot(),Json),"application/json","coopharbor-diagnostic.json");});
+  app.MapGet("/api/status",()=>{Diagnostics.Add("request_ok","status");return Results.Json(new{version="0.1-cp",platform=PlatformInfo.Current(),mode="read-only-planner",canExecute=false,games=Planner.Games},Json);});app.MapPost("/api/update-check",(Func<HttpContext,Task<IResult>>)(async ctx=>Results.Json(await PreviewUpdates.Check(ctx.RequestAborted),Json)));app.MapGet("/api/diagnostics",()=>{Diagnostics.Add("request_ok","diagnostics");return Results.File(JsonSerializer.SerializeToUtf8Bytes(Diagnostics.Snapshot(),Json),"application/json","coopharbor-diagnostic.json");});
   app.MapPost("/api/plan",async (HttpContext ctx)=>{
    if(ctx.Request.ContentLength is >4096){Diagnostics.Add("invalid_request","planner");return Results.BadRequest(new{error="Plan request too large"});}
    var feature=ctx.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
@@ -161,7 +161,7 @@ static class Program {
  public static async Task<int> Main(string[] args){
   try{
    if(args.Length==2&&args[0]=="__probe-child"){Console.WriteLine(args[1]);return 0;}
-   if(args.Length==0||args[0]=="diagnose"){Print(new{version="0.1.2-cp",platform=PlatformInfo.Current(),games=Planner.Games,canExecute=false});return 0;}
+   if(args.Length==0||args[0]=="diagnose"){Print(new{version="0.1-cp",platform=PlatformInfo.Current(),games=Planner.Games,canExecute=false});return 0;}
    if(args.Length==1&&args[0]=="self-test")return await SelfTest();if(args.Length==1&&args[0]=="check-update"){Print(await PreviewUpdates.Check(CancellationToken.None));return 0;}
    if(args.Length==2&&args[0]=="serve")return await Serve(Port(args[1]),CancellationToken.None);
    if(args.Length==1&&args[0]=="diagnostics"){Diagnostics.Add("started","cli");Print(Diagnostics.Snapshot());return 0;}if(args.Length==2&&(args[0]=="remote-status"||args[0]=="diagnostics")){

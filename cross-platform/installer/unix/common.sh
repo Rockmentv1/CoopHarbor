@@ -1,8 +1,8 @@
-# CoopHarbor 0.1.2-cp read-only planner preview.
+# CoopHarbor 0.1-cp read-only planner preview.
 set -eu
 umask 077
 export LC_ALL=C
-release_dir=coopharbor-preview-0.1.2-cp
+release_dir=coopharbor-preview-0.1-cp
 files='CoopHarbor.CrossPlatform.dll CoopHarbor.CrossPlatform.deps.json CoopHarbor.CrossPlatform.runtimeconfig.json CoopHarbor.CrossPlatform.staticwebassets.endpoints.json README.md LICENSE platform.txt install.sh uninstall.sh coopharbor-preview common.sh'
 die() { printf 'CoopHarbor: %s\n' "$*" >&2; exit 1; }
 path_is_regular() { [ -f "$1" ] && [ ! -L "$1" ]; }

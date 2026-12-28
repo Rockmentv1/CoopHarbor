@@ -1,9 +1,10 @@
 # Contributing
 
-Thank you for helping improve CoopHarbor. The code is MIT-licensed.
+Fixes and improvements are welcome. Open an issue to describe the problem or proposed change, or submit a pull request.
 
-- Use a separate fixture/test directory and synthetic profiles.
-- Do not commit credentials, private paths, live configs, game downloads, saves, logs, commercial images or binaries.
-- Keep UI, host, per-game integration, updates, backups and diagnostics isolated. A failure in a UI feature must not stop a running game.
-- Include test evidence. Distinguish source builds, mocked tests, fresh installation, native server readiness and actual player join.
-- Preserve backward compatibility and migration unless the release notes explicitly document a break.
+- Keep game integration, UI, backups, updates and diagnostics independent. A UI fault should not stop a running server.
+- Use isolated test profiles. Never include real worlds, player details, credentials, personal paths, game downloads or commercial assets.
+- Check that existing profiles and saves remain usable after the change.
+- Explain how you tested the change. A successful build or mock test is different from installing the app and joining a real server.
+
+The project uses the MIT license. See [LICENSE](LICENSE).

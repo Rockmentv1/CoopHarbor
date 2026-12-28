@@ -4,9 +4,9 @@ src=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P) || exit 1
 [ -f "$src/common.sh" ] && [ ! -L "$src/common.sh" ] || exit 1
 . "$src/common.sh"
 usage() {
- printf '%s\n' 'CoopHarbor CrossPlatform 0.1.2-cp — planner preview, not a game host.' \
+ printf '%s\n' 'CoopHarbor CrossPlatform 0.1-cp — planner preview, not a game host.' \
   'Usage: ./install.sh [--check | --parent EXISTING_DIRECTORY]' \
-  'Default: $HOME/.local/share/coopharbor-preview-0.1.2-cp' \
+  'Default: $HOME/.local/share/coopharbor-preview-0.1-cp' \
   'Requires ASP.NET Core Runtime 10.0 for the matching OS/CPU.' \
   'No service, network, download, firewall change, or game install is performed.'
 }
@@ -40,7 +40,7 @@ for f in $files SHA256SUMS; do
 done
 chmod 700 -- "$dest/install.sh" "$dest/uninstall.sh" "$dest/coopharbor-preview" || die 'Cannot mark launchers executable.'
 verify_package "$dest"
-printf 'CoopHarbor preview 0.1.2-cp\n%s\n%s\n' "$rid" "$(sha_file "$dest/SHA256SUMS")" > "$dest/.coopharbor-preview-install"
+printf 'CoopHarbor preview 0.1-cp\n%s\n%s\n' "$rid" "$(sha_file "$dest/SHA256SUMS")" > "$dest/.coopharbor-preview-install"
 printf 'Installed read-only preview: %s\n' "$dest"
 printf 'Run diagnostics: "%s/coopharbor-preview" diagnose\n' "$dest"
 printf 'Optional local planner: "%s/coopharbor-preview" serve 5089\n' "$dest"

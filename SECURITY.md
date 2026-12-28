@@ -1,7 +1,7 @@
-# Security policy
+# Security
 
-Report sensitive vulnerabilities privately using GitHub private vulnerability reporting if enabled by the maintainer. Do not announce private addresses, tokens, credentials, or personal data in public issues.
+Please report vulnerabilities privately through GitHub if private reporting is enabled. Do not post passwords, tokens, private addresses or player data in an issue.
 
-Install only from the official CoopHarbor repository, verify SHA-256 integrity and follow update confirmation prompts. A checksum delivered from the same origin is an integrity check, not an independent publisher signature. Windows executables are not code-signed unless a verified signature is explicitly documented for that release.
+Download CoopHarbor from this repository and compare the file with the supplied SHA-256 checksum. The current Windows installer is unsigned; a checksum is not a publisher signature.
 
-This project must not open public services or firewall rules by default. Keep game data and credentials in separate user-owned locations; use strong passwords for Internet-accessible servers. Never assume a native Linux/macOS/ARM server is supported solely because the manager compiles.
+Keep a separate backup of important worlds. Use a strong server password when exposing a server to the Internet, and review firewall and network settings. Diagnostics stay local unless you choose to share a report.

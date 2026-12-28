@@ -1,6 +1,6 @@
 """Windows Git-for-Windows POSIX-shell fixture, NOT native Linux/macOS test."""
 import argparse, hashlib, os, pathlib, subprocess, tarfile
-VERSION = "0.1.2"
+VERSION = "0.1"
 RIDS = {"linux-x64":("Linux","x86_64","x64"), "linux-arm64":("Linux","aarch64","arm64"),
         "osx-x64":("Darwin","x86_64","x64"), "osx-arm64":("Darwin","arm64","arm64")}
 SH = pathlib.Path(r"C:\Program Files\Git\bin\sh.exe")
@@ -68,7 +68,7 @@ esac
         count+=4
         assert list(parent.iterdir())==[] and list(default_home.iterdir())==[]
         run(install,"--parent",str(parent).replace("\\","/"),contains="Installed read-only preview")
-        installed=parent/"coopharbor-preview-0.1.2-cp"
+        installed=parent/"coopharbor-preview-0.1-cp"
         assert (installed/".coopharbor-preview-install").is_file()
         for f in package.iterdir():
             assert hashlib.sha256(f.read_bytes()).digest()==hashlib.sha256((installed/f.name).read_bytes()).digest()
@@ -88,7 +88,7 @@ esac
         assert list(installed.iterdir())==[keep] and keep.read_bytes()==b"fixture user data"
         count+=2
         run(install,contains="Installed read-only preview")
-        default=default_home/".local"/"share"/"coopharbor-preview-0.1.2-cp"
+        default=default_home/".local"/"share"/"coopharbor-preview-0.1-cp"
         assert default.is_dir()
         run(default/"uninstall.sh",contains="Preview removed.")
         assert not default.exists()

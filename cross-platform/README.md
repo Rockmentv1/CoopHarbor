@@ -1,26 +1,10 @@
-# CoopHarbor CrossPlatform 0.1.2-cp
+# CoopHarbor for Linux, macOS and Windows
 
-Экспериментальная кроссплатформенная ветка. Отдельна от Windows CoopHarbor 0.15; его файлы, профили и игровые миры не изменяются.
+An early, read-only preview of the cross-platform interface. Linux x64 can prepare a server installation plan; ARM64 and macOS can use the planning interface. The preview does not install or launch games.
 
-## Что уже работает
+**Requirements:** ASP.NET Core Runtime 10.0 for your OS and architecture. The packages use managed .NET assemblies rather than a native launcher. No SDK or administrator rights are needed.
 
-- Windows, Linux x64/ARM64, macOS x64/ARM64: опубликованные framework-dependent сборки .NET 10.
-- Определение настоящей ОС, архитектуры ОС и процесса, локальный интерфейс браузера и JSON API.
-- Linux x64: **планирование** установки/запуска Valheim, 7 Days to Die, Project Zomboid, включая отдельные папки данных, порты и проверки входа. Игровые команды не исполняются.
-- ASA: запуск из Linux **заблокирован**, пока отдельный Wine/Proton или нативный адаптер не пройдёт проверку. Существующий CoopHarbor Windows 0.15 остаётся прежней альтернативой.
-- Linux ARM64 и обе архитектуры macOS в этой версии работают как контроллер/планировщик, не как доказанный локальный игровой хост.
-- Remote controller: через локальный SSH-туннель читает статус и использует веб-интерфейс удалённого планировщика; полноценное удалённое управление процессами ещё не внедрено.
-- Диагностика: кольцевой буфер последних 100 категориальных событий только в памяти, JSON по явной команде или кнопке. Не содержит исходных запросов, логов, паролей, IP или путей. Автоматической отправки нет.
-- Настройки → Обновления: по явному нажатию проверяет release metadata фиксированного Rockmentv1/CoopHarbor по HTTPS, отдельно сравнивает только CrossPlatform-пакеты совпадающей архитектуры, не скачивает и не устанавливает. CLI: dotnet CoopHarbor.CrossPlatform.dll check-update.
-- Реальный тест дочернего процесса без shell; произвольные команды, скачивание, правка мира и запуск сервера намеренно недоступны.
-
-## Требования
-
-Установите **ASP.NET Core Runtime 10.0** для вашей ОС/архитектуры. Он включает необходимый .NET Runtime. Не нужен SDK. Официальная страница: https://dotnet.microsoft.com/en-us/download/dotnet/10.0
-
-Это IL/framework-dependent пакеты, без самодостаточного runtime и без нативного PE/ELF/Mach-O launcher. Не требуется компиляция на компьютере пользователя. В архиве сохранены .dll, .deps.json, .runtimeconfig.json и определения локального веб-интерфейса.
-
-Выберите папку/архив linux-x64, linux-arm64, osx-x64, osx-arm64 или win-x64. В терминале из распакованной папки:
+Download the archive for your platform and extract it. Open a terminal in the extracted directory:
 
 ```sh
 dotnet CoopHarbor.CrossPlatform.dll diagnose
@@ -28,46 +12,29 @@ dotnet CoopHarbor.CrossPlatform.dll self-test
 dotnet CoopHarbor.CrossPlatform.dll serve 5089
 ```
 
-Откройте в браузере `http://127.0.0.1:5089/`. В интерфейсе выберите игру и папку **на целевом Linux-хосте** (например /srv/coopharbor), затем «Проверить план». Программа создаст только текстовый план; папка не создаётся, команды не исполняются. «CanExecute: false» во всех ответах является намеренным защитным режимом прототипа.
+Open [localhost:5089](http://127.0.0.1:5089/) to view the interface. Ctrl+C stops it.
 
-Пример из терминала:
+To prepare a Valheim server plan for Linux x64:
 
 ```sh
 dotnet CoopHarbor.CrossPlatform.dll plan valheim Friends /srv/coopharbor linux-x64 2456
 ```
 
-Для просмотра интерфейса удалённого Linux-сервера с Mac/ARM/Windows запустите службу на сервере и затем с клиентской машины выполните:
+You can view a separately running preview over an existing SSH connection:
 
 ```sh
 ssh -N -L 5089:127.0.0.1:5089 user@YOUR_SERVER
 ```
 
-Откройте `http://127.0.0.1:5089/` локально либо выполните `dotnet CoopHarbor.CrossPlatform.dll remote-status 5089`. Замените user@YOUR_SERVER своими параметрами. SSH должен быть уже настроен вами. Служба слушает только 127.0.0.1; не открывайте её порт в Интернет. SSH-туннель не создаётся автоматически. Без авторизации SSH внешняя сеть не используется.
+The service listens only on loopback. It does not expose a public server or set up SSH. Diagnostics stay local. The update check only reads release information from GitHub.
 
-## Что ещё нужно довести до релиза хостинга
+Native Linux and macOS execution, game hosting and client connections are not verified. Windows version 0.1 is the dedicated-server manager; the cross-platform preview is a separate package.
 
-1. Реальная Linux x64 тестовая среда, сверка точного Steam depot/версий launcher, исполняемых файлов, библиотек и нативных шаблонов конфигурации.
-2. Обособленный профиль с правами Unix 0700, безопасное хранилище паролей, проверка типов файлов и владения, защита от symlink и подмены путей перед изменением данных.
-3. SteamCMD, блокировки установки/обновления, доказанная версия установки, выход/остановка и сохранение мира, резервные копии, реальные подключения клиентов.
-4. ARM/Apple Silicon — отдельные нативные серверные бинарники или подтверждённая эмуляция; перенос управленческого интерфейса не означает совместимость серверных движков.
-5. Интеграция проверенного Windows backend (а не переписывание существующих данных) и паритет модов, мастер импорта, кластеры, реальные worldsettings.
-6. Удалённая аутентификация/авторизация полного управления процессами и защита запросов, если потребуется доступ без SSH. Сейчас API не изменяет состояние и разрешает только loopback.
+[Runtime download](https://dotnet.microsoft.com/download/dotnet/10.0) · [MIT license](LICENSE)
+## Русский
 
-## QA
+Это ранняя кроссплатформенная версия для просмотра и подготовки плана запуска сервера. Linux x64 поддерживает планы для Valheim, 7 Days to Die и Project Zomboid; macOS и ARM64 пока работают только как интерфейс планирования. Установка и запуск игр недоступны.
 
-- Сборка .NET SDK 11.0.101, целевая net10.0, runtime 10.0.16, ROCK Windows x64, 0 ошибок/предупреждений.
-- Сначала выполнена настоящая публикация пяти RID без скачивания runtime, offline NuGet sources cleared. После исправления HTTP-ответа итоговый выпуск использует один повторно скомпилированный AnyCPU IL-only assembly (PE Machine I386, CLR flags ILOnly) и проверенные предыдущими publish RID manifests той же версии 0.1.2: только собственная библиотека, без нативных зависимостей. Это корректная framework-dependent переносимая упаковка, не пять протестированных нативных приложений.
-- 41 проверка self-test (планирование и блокировка, валидация путей/портов, реальный дочерний процесс без оболочки).
-- 12 живых HTTP-проверок точного итогового AnyCPU payload на ROCK: UI/status, четыре game plan, отклонение плохого пути/чужого Origin, скачивание очищенного JSON, контроллер remote-status и CLI diagnostics через 127.0.0.1, ручная GitHub проверка (not_published).
-- WSL недоступна с ошибкой E_ACCESSDENIED. На Linux/macOS/ARM нет подтверждённого запуска; эти файлы опубликованы для целевых RID, но требуют нативного теста. Никаких игр, SteamCMD или живых миров не запускали и не изменяли.
+Установите ASP.NET Core Runtime 10.0 для своей ОС и архитектуры. Распакуйте подходящий архив, выполните команды выше. Веб-интерфейс откроется по адресу http://127.0.0.1:5089/. Для остановки нажмите Ctrl+C.
 
-## Источники и пределы проверки
-
-- Iron Gate: https://www.valheimgame.com/support/a-guide-to-dedicated-servers/ — Linux Bash launcher, параметры и штатная остановка.
-- The Fun Pimps: https://support.7daystodie.com/hc/en-us/articles/48451426400916-Opening-Ports-in-Firewall — порты, выделенный сервер; текущий установочный script/config конкретного депо ещё проверить.
-- Project Zomboid dedicated AppID 380870 из исходного CoopHarbor; актуальный Linux скрипт и B42 native template ещё проверить.
-- ARK ASA EULA: https://store.steampowered.com/eula/2430930_eula_0 ; наличие Steam AppID 2430930 не доказывает нативный Linux сервер.
-
-Лицензия MIT, автор Макс Ефримов. Без игровых ассетов и сторонних серверных бинарников.
-
-Отчёт живой службы: dotnet CoopHarbor.CrossPlatform.dll diagnostics 5089; без порта команда показывает только новый CLI-сеанс. Сервис не отправляет отчёт в GitHub; передавайте скачанный JSON разработчику добровольно.
+На Linux и macOS запуск ещё не проверен. Диагностика хранится локально; обновления автоматически не устанавливаются.

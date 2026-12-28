@@ -1,28 +1,49 @@
-# CoopHarbor
+<div align="center">
+  <img src="windows/v0.1/assets/rockmen.svg" width="72" alt="CoopHarbor logo">
+  <h1>CoopHarbor</h1>
+  <p>Dedicated game servers for you and your friends.</p>
+  <p><a href="https://github.com/Rockmentv1/CoopHarbor/releases">Download</a> · <a href="README.ru.md">Русский</a> · <a href="https://github.com/Rockmentv1/CoopHarbor/issues">Report a bug</a></p>
+</div>
 
-**Your server. Just play together.**
+CoopHarbor is a free, open-source dedicated game server manager for Windows. Host a private multiplayer server for friends on your own PC. Create a new world or import an existing save, choose your settings and share the connection details.
 
-CoopHarbor is an open-source manager for dedicated game servers hosted by friends. Create a private session, manage settings, start and stop servers, and protect worlds with backups.
+![CoopHarbor 0.1 desktop interface (demo profile)](docs/images/coopharbor-home.png)
 
-## Downloads and platform support
+## Games
 
-Use GitHub Releases. This repository is being prepared for its first release; no public binaries have been published yet.
+- Valheim
+- ARK: Survival Ascended
+- 7 Days to Die
+- Project Zomboid
 
-| Platform | Package | Readiness |
-|---|---|---|
-| Windows x64 | CoopHarbor Setup | Desktop server manager; final candidate requires release acceptance |
-| Linux x64 | CrossPlatform preview (ASP.NET Core Runtime 10.0) | Local web panel and dry-run launch planning; no real server execution yet |
-| Linux ARM64 | CrossPlatform preview | Controller / planning only; native server compatibility not established |
-| macOS Intel / Apple Silicon | CrossPlatform preview | Controller / planning only; native game server support varies |
+The desktop app has simple and advanced settings, a server console, backups, mod tools where supported, light and dark themes, interactive help and an update checker.
 
-CoopHarbor targets Valheim, ARK: Survival Ascended (not Survival Evolved), 7 Days to Die and Project Zomboid. Native game binaries, platform authentication, mods and server runtime requirements differ. See [platform limitations](docs/PLATFORMS.md).
+## How to host a server for friends
 
-## Privacy and safety
+1. Download the Windows installer from [Releases](https://github.com/Rockmentv1/CoopHarbor/releases).
+2. Choose where to install the app and store server files.
+3. Pick a game, create or import a world and start the server.
 
-The manager keeps game worlds separate from application files. Diagnostics are collected locally and can be reviewed and exported. Do not post passwords, private IPs, Steam credentials, player names or private saves in Issues. Updates must use the official repository and integrity verification; do not install an unverifiable package.
+Game files are downloaded separately through SteamCMD. Keep a backup before importing an existing world. The Windows installer is currently unsigned.
 
-See [security policy](SECURITY.md), [support instructions](docs/SUPPORT.md) and [contributing](CONTRIBUTING.md).
+## Languages
 
-## License
+The Windows installer and app offer Russian, English, Simplified Chinese, Spanish, Hindi, Arabic, French, Portuguese, Japanese and German. Some advanced descriptions and native game logs remain in their original language. [Translation notes](windows/v0.1/LOCALIZATION.md).
 
-MIT — Copyright © 2026 Макс Ефримов. Game names and trademarks belong to their respective owners; this is an independent project. No game executables, commercial assets, player data or Steam credentials are distributed here.
+## Platforms
+
+| System | Status |
+| --- | --- |
+| Windows x64 | Desktop server manager |
+| Linux x64 / ARM64 | Experimental planning and controller tools |
+| macOS Intel / Apple Silicon | Experimental controller tools |
+
+The Linux and macOS builds do not run game servers yet. Native execution on those platforms is unverified. See [platform notes](docs/PLATFORMS.md).
+
+## Help and development
+
+- [Report a problem](docs/SUPPORT.md) and review local diagnostics before sharing.
+- [Build the Windows app](windows/README.md) or explore the [cross-platform project](cross-platform/README.md).
+- [Contribute](CONTRIBUTING.md) or read the [security policy](SECURITY.md).
+
+CoopHarbor is an independent project by Макс Ефримов, released under the [MIT license](LICENSE). Game names and trademarks belong to their owners. No game binaries or commercial artwork are included.

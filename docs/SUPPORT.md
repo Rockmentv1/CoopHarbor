@@ -1,11 +1,11 @@
-# Support / Reporting a bug
+# Reporting a problem
 
-1. Reproduce the problem using a test world where possible. Do not delete a real world.
-2. Open Settings → Diagnostics and review the automatically collected report.
-3. Export the sanitized report locally (or copy the safe report text).
-4. Open an issue only after removing any private information. Never attach credentials, raw server logs, world files, full paths or player names.
-5. Include the CoopHarbor version, OS/architecture, game, steps, expected behavior, actual behavior, and the sanitized report.
+If something goes wrong, start with the game's server console and CoopHarbor's diagnostic report.
 
-Private repository: only authorized collaborators can access issues. A public release will have public issues; do not post security-sensitive material there. No background telemetry or automatic upload is enabled. No GitHub token is embedded in the application.
+1. Open Settings → Diagnostics.
+2. Review and export the report.
+3. Open an [issue](https://github.com/Rockmentv1/CoopHarbor/issues) with your version, operating system, game, what you tried and what happened.
 
-For faults affecting ongoing games, preserve the current server and a verified backup before testing a fix. Reports are best-effort and may not capture an abrupt power loss, hard crash or out-of-process game failure.
+Do not upload passwords, tokens, IP addresses, personal paths, player names, game saves or unreviewed server logs. Diagnostics are stored locally; nothing is sent automatically.
+
+If a real world is affected, keep a separate verified backup before trying a fix. Reports may not capture crashes outside the app or sudden power loss.

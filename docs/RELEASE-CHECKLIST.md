@@ -1,12 +1,10 @@
-# Release checklist
+# Before publishing a release
 
-- [ ] Exact final source and binary hashes match.
-- [ ] No user data, third-party game artwork or binaries, test fixtures or local recovery artifacts.
-- [ ] Source builds and regression tests pass on the final candidate.
-- [ ] Real Windows install / start / join / save / restart test status recorded separately.
-- [ ] Linux/macOS/ARM artifacts labelled preview unless real end-to-end testing confirms hosting.
-- [ ] Diagnostics export reviewed; outbound sharing requires consent.
-- [ ] Update check integrity, interruption, unsafe path and rollback tested.
-- [ ] Release artifacts and SHA256SUMS prepared.
-- [ ] Private GitHub repo content reviewed by owner.
-- [ ] Owner explicitly approves public visibility and release publication.
+- [ ] Build the final source and verify the resulting packages and checksums.
+- [ ] Check that no user data, game files, commercial artwork or private credentials are included.
+- [ ] Run regression tests against the final build.
+- [ ] Record real clean installation, server startup, client join, saving and restart separately.
+- [ ] Keep untested platforms marked experimental.
+- [ ] Review diagnostic privacy and the updater's integrity checks.
+- [ ] Verify packages and checksums on GitHub.
+- [ ] Review the draft before publishing.

@@ -1,26 +1,21 @@
 ---
 name: Bug report
-about: Help us understand a CoopHarbor problem
-title: "[Bug] "
+about: Report a problem with CoopHarbor
+title: ''
 labels: bug
 assignees: ''
 ---
 
-**Version and platform**
-- CoopHarbor version:
-- OS / architecture:
-- Game / server mode:
+**Version**
+CoopHarbor version, operating system and game:
 
-**Steps to reproduce**
+**What happened?**
+
+**How can we reproduce it?**
 1.
 2.
 
-**Expected behavior**
+**What did you expect to happen?**
 
-**Actual behavior**
-
-**Sanitized diagnostic report (optional)**
-
-Review before pasting. Do not include passwords, IP addresses, tokens, Steam credentials, private paths, player names, or world files.
-
-**Safety**: Do you have a verified backup if a real world is affected?
+**Diagnostic report (optional)**
+Review the report before attaching it. Remove passwords, tokens, IP addresses, player names and personal paths. Do not attach real world saves.

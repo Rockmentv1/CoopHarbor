@@ -17,6 +17,6 @@ sealed class DiagnosticBuffer {
  }
  public DiagnosticReport Snapshot(){
   var p=PlatformInfo.Current();
-  lock(gate)return new("0.1.2-cp",RuntimeInformation.FrameworkDescription,p.Os,p.Architecture,"read-only-planner",capacity,events.ToArray());
+  lock(gate)return new("0.1-cp",RuntimeInformation.FrameworkDescription,p.Os,p.Architecture,"read-only-planner",capacity,events.ToArray());
  }
 }
