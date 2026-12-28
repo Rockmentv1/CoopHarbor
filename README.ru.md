@@ -28,7 +28,7 @@ CoopHarbor: бесплатный менеджер выделенных игро�
 
 | Система | Файл |
 | --- | --- |
-| Windows x64 | `CoopHarbor-0.1.1-windows-x64.exe` |
+| Windows x64 | `CoopHarbor-0.1.2-windows-x64.exe` |
 | Linux x64 | `CoopHarbor-0.1-linux-x64.tar.gz` |
 | Linux ARM64 | `CoopHarbor-0.1-linux-arm64.tar.gz` |
 | macOS Intel | `CoopHarbor-0.1-macos-x64.tar.gz` |

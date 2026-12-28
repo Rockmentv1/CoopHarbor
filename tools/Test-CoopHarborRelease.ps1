@@ -1,0 +1,13 @@
+﻿[CmdletBinding()]
+param([Parameter(Mandatory=$true)][ValidatePattern('^[0-9]+\.[0-9]+(\.[0-9]+)?$')][string]$Version,[Parameter(Mandatory=$true)][string]$Assets,[switch]$VerifyPublic)
+$ErrorActionPreference='Stop'
+$root=(Get-Item -LiteralPath $Assets).FullName
+if(!(Test-Path -LiteralPath $root -PathType Container)){throw 'Invalid assets directory'}
+$manifest=Join-Path $root 'SHA256SUMS';if(!(Test-Path -LiteralPath $manifest -PathType Leaf)){throw 'Missing SHA256SUMS; do not publish'}
+$expected=@{};foreach($line in Get-Content -LiteralPath $manifest){if($line -cnotmatch '^([a-fA-F0-9]{64})  (CoopHarbor-[0-9]+\.[0-9]+(?:\.[0-9]+)?-(?:windows-x64\.exe|linux-(?:x64|arm64)\.tar\.gz|macos-(?:x64|arm64)\.tar\.gz))$'){throw 'Invalid manifest entry'};$hash=$Matches[1].ToLowerInvariant();$name=$Matches[2];if($expected.ContainsKey($name)){throw 'Duplicate manifest entry'};$expected[$name]=$hash}
+$installer="CoopHarbor-$Version-windows-x64.exe";if(!$expected.ContainsKey($installer)){throw 'Missing exact Windows installer name; do not publish'}
+$files=@(Get-ChildItem -LiteralPath $root -File);if($files.Count -ne ($expected.Count+1)){throw 'Unexpected or missing release file'}
+foreach($n in $expected.Keys){$f=Join-Path $root $n;if(!(Test-Path -LiteralPath $f -PathType Leaf)){throw "Missing: $n"};$item=Get-Item -LiteralPath $f;if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Links not allowed'};if((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected[$n]){throw "Hash mismatch: $n"};"PASS local $n"}
+$sha=(Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant();$expected['SHA256SUMS']=$sha
+if($VerifyPublic){$headers=@{'User-Agent'='CoopHarbor-Release-Gate';Accept='application/vnd.github+json'};$uri='https://api.github.com/repos/Rockmentv1/CoopHarbor/releases/latest';$r=Invoke-RestMethod -Uri $uri -Headers $headers -TimeoutSec 30;if($r.tag_name -cne "v$Version" -or $r.draft -or $r.prerelease){throw 'Expected stable release is not latest'};if(@($r.assets).Count -ne $expected.Count){throw 'Remote package is incomplete'};$seen=@{};foreach($a in $r.assets){if($seen.ContainsKey($a.name)-or !$expected.ContainsKey($a.name)-or $a.state -ne 'uploaded'-or $a.digest -cne ('sha256:'+$expected[$a.name])){throw "Remote mismatch: $($a.name)"};if($a.browser_download_url -cne ('https://github.com/Rockmentv1/CoopHarbor/releases/download/v'+$Version+'/'+$a.name)){throw 'Unexpected download URL'};$seen[$a.name]=$true;"PASS GitHub $($a.name)"}}
+'RELEASE GATE PASS'

@@ -1,6 +1,6 @@
 # Windows desktop
 
-The Windows app uses .NET Framework 4.8 and Windows PowerShell. Source for Windows 0.1.1 is in `v0.1/`.
+The Windows app uses .NET Framework 4.8 and Windows PowerShell. Source for Windows 0.1.2 is in `v0.1/`.
 
 Build from this directory:
 

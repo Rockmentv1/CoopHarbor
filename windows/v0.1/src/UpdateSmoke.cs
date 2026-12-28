@@ -23,7 +23,7 @@ namespace Rockmen {
       new UpdateFeed.AssetDto{name=name,size=bytes.Length,state="uploaded",digest="sha256:"+sha,browser_download_url=UpdateFeed.Base+tag+"/"+name},
       new UpdateFeed.AssetDto{name="SHA256SUMS",size=sums.Length,state="uploaded",digest="sha256:"+UpdateFeed.Hash(sums),browser_download_url=UpdateFeed.Base+tag+"/SHA256SUMS"}}};
     var ser=new JavaScriptSerializer();Func<UpdateFeed.Offer> parse=()=>UpdateFeed.Parse(ser.Serialize(dto),new Version(0,1,0));
-    var o=parse();Ok(o.Tag==tag&&o.Name==name,"stable version");Ok(UpdateFeed.Installed()==new Version(0,1,1),"hotfix version");var latestTag=dto.tag_name;dto.tag_name="v0.1";Ok(UpdateFeed.Parse(ser.Serialize(dto),new Version(0,16,0))==null,"internal 0.16 never offered downgrade");dto.tag_name=latestTag;Ok(UpdateFeed.Parse(ser.Serialize(dto),o.Version)==null,"no downgrade");
+    var o=parse();Ok(o.Tag==tag&&o.Name==name,"stable version");Ok(UpdateFeed.Installed()==new Version(0,1,2),"hotfix version");var latestTag=dto.tag_name;dto.tag_name="v0.1";Ok(UpdateFeed.Parse(ser.Serialize(dto),new Version(0,16,0))==null,"internal 0.16 never offered downgrade");dto.tag_name=latestTag;Ok(UpdateFeed.Parse(ser.Serialize(dto),o.Version)==null,"no downgrade");
     Ok(UpdateFeed.ParseTag("v0.1")==new Version(0,1,0),"two components");foreach(string t in new[]{"foo","v1.001","v-2.0","v0.17-preview","v1.2/3","v1.2.3.4","v1.2\n"})Reject(()=>UpdateFeed.ParseTag(t),"invalid tag");
     dto.prerelease=true;Reject(()=>parse(),"prerelease");dto.prerelease=false;dto.draft=true;Reject(()=>parse(),"draft");dto.draft=false;
     var before=System.Net.ServicePointManager.SecurityProtocol;

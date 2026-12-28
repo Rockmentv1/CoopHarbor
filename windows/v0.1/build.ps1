@@ -5,7 +5,7 @@ $c=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if(!(Test-Path -LiteralPath $c)){throw 'Компилятор .NET Framework 4.x не найден.'}
 $src=Get-ChildItem -LiteralPath (Join-Path $dir 'src') -Filter '*.cs' | ForEach-Object FullName
 $refs=@('/nologo','/platform:anycpu','/optimize+','/utf8output','/codepage:65001','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Core.dll','/r:System.Xml.dll','/r:System.Xml.Linq.dll','/r:System.Security.dll','/r:System.Web.Extensions.dll','/r:System.Net.Http.dll','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll')
-$out=Join-Path $root 'CoopHarbor-v0.1.1.exe';$icon=Join-Path $dir 'assets\rockmen.ico';if(Test-Path -LiteralPath $icon){$refs+=("/win32icon:"+$icon)}
+$out=Join-Path $root 'CoopHarbor-v0.1.2.exe';$icon=Join-Path $dir 'assets\rockmen.ico';if(Test-Path -LiteralPath $icon){$refs+=("/win32icon:"+$icon)}
 
 $localeDir=Join-Path $dir "src\locales"
 $localeResources=@(Get-ChildItem -LiteralPath $localeDir -Filter "*.tsv" -File|ForEach-Object { "/resource:"+$_.FullName+",CoopHarbor.Locale."+$_.Name })
@@ -16,7 +16,7 @@ if($Test){
  $mock=Join-Path $mockDir 'steamcmd.exe'
  & $c /nologo /target:exe "/out:$mock" (Join-Path $dir 'tests\MockSteam.cs')
  if($LASTEXITCODE -ne 0){throw 'Mock compile failed'}
- $t=Join-Path $dir 'tests\Rockmen.Tests-v0.1.1.exe'
+ $t=Join-Path $dir 'tests\Rockmen.Tests-v0.1.2.exe'
  & $c @refs @localeResources /target:exe /main:Rockmen.Tests "/out:$t" $src (Join-Path $dir 'tests\Tests.cs') (Join-Path $dir 'tests\SevenNativeTests.cs')
  if($LASTEXITCODE -ne 0){throw "Ошибка компиляции тестов: $LASTEXITCODE"}
  [IO.File]::Copy((Join-Path $dir "Rockmen.exe.config"),($t+".config"),$true)

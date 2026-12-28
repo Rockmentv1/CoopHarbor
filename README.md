@@ -24,13 +24,13 @@ Four games are supported in the Windows app today. More games are planned; you c
 
 ## Download CoopHarbor
 
-Windows 0.1.1 fixes a server launch error in 0.1. Linux and macOS packages remain at 0.1.
+Windows 0.1.2 introduces a four-step installer that follows the Windows theme. Linux and macOS packages remain at 0.1.
 
 Choose the package for your operating system and processor in [Releases](https://github.com/Rockmentv1/CoopHarbor/releases).
 
 | System | Package |
 | --- | --- |
-| Windows x64 | `CoopHarbor-0.1.1-windows-x64.exe` |
+| Windows x64 | `CoopHarbor-0.1.2-windows-x64.exe` |
 | Linux x64 | `CoopHarbor-0.1-linux-x64.tar.gz` |
 | Linux ARM64 | `CoopHarbor-0.1-linux-arm64.tar.gz` |
 | macOS Intel | `CoopHarbor-0.1-macos-x64.tar.gz` |

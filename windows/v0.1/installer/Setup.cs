@@ -265,7 +265,7 @@ namespace RockmenSetup {
    catch(Exception e){throw new InvalidOperationException("Файлы программы установлены, но оформление сохранить не удалось. Повторите установку: "+e.Message);}
    string appearanceNote=L.T(appearanceSaved?" Оформление сохранено.":" Существующее оформление сохранено без изменений.");
    if(handoff!=null) {
-    try{Rockmen.UpdateHandoff.Commit(handoff,root);}
+    try{Rockmen.UpdateHandoff.Commit(handoff,root,appearance.Theme,appearance.Layout);}
     catch(Exception e){throw new InvalidOperationException("Файлы программы установлены, но подключить старый каталог данных не удалось. Старая установка и миры не удалены. "+e.Message);}
     appearanceNote+=L.T(String.IsNullOrEmpty(handoff.Root)?" Сохранены настройки прежней версии; каталог данных не указан.":" Подключён прежний каталог данных.");
    }
@@ -348,11 +348,11 @@ namespace RockmenSetup {
       Directory.CreateDirectory(screenshotFolder);CheckChain(screenshotFolder);
       previewForm.PrepareHeadlessCapture();
       var defaults=previewForm.SelectedAppearance();
-      Require(defaults.Theme=="Light"&&defaults.Layout=="List","Wrong installer default appearance.");
+      Require(defaults.Theme==(WindowsDark()?"Dark":"Light")&&defaults.Layout=="List","Wrong installer default appearance.");
       var rendered=new HashSet<string>();
       for(int game=0;game<Appearance.Games.Length;game++)for(int th=0;th<Appearance.Themes.Length;th++)
        for(int la=0;la<Appearance.Layouts.Length;la++) {
-        previewForm.SetPreview(game,th,la);previewForm.Refresh();Application.DoEvents();
+        previewForm.ShowPageForQA(1);previewForm.SetPreview(game,th,la);previewForm.Refresh();Application.DoEvents();
         var actualAppearance=previewForm.SelectedAppearance();
         string key=actualAppearance.PreviewKey(Appearance.Games[game]);
         Require(actualAppearance.Theme==Appearance.Themes[th]&&actualAppearance.Layout==Appearance.Layouts[la],
@@ -365,13 +365,18 @@ namespace RockmenSetup {
         }
        }
      }
+     foreach(bool darkTheme in new[]{false,true}){
+      string suffix=darkTheme?"Dark":"Light";
+      using(var l=new LanguageDialog("ru")){l.ClientSize=new Size(560,260);l.StartPosition=FormStartPosition.Manual;l.Location=new Point(-16000,-16000);l.ShowInTaskbar=false;ApplyInstallerTheme(l,darkTheme);l.Show();Application.DoEvents();using(var bmp=new Bitmap(l.Width,l.Height)){l.DrawToBitmap(bmp,new Rectangle(0,0,l.Width,l.Height));bmp.Save(Child(Path.Combine(root,"installer-previews"),"step1-"+suffix+".png"),ImageFormat.Png);}l.Close();}
+      using(var f=new SetupForm(false,null,darkTheme)){f.PrepareHeadlessCapture();Require(f.SelectedAppearance().Theme==suffix,"system palette default mismatch");for(int pg=0;pg<3;pg++){f.ShowPageForQA(pg);using(var bmp=new Bitmap(f.Width,f.Height)){f.DrawToBitmap(bmp,new Rectangle(0,0,bmp.Width,bmp.Height));bmp.Save(Child(Path.Combine(root,"installer-previews"),"step"+(pg+2)+"-"+suffix+".png"),ImageFormat.Png);}}}
+     }
      Require(L.InvalidRows==0&&L.Count>=100,"Invalid or incomplete localization catalog");
      foreach(string lang in L.Codes) {
       L.Use(lang);
       using(var l=new LanguageDialog(lang)){Require(l.SelectedCode==lang,"Language chooser wrong selection");}
       using(var localForm=new SetupForm(false)) {
        localForm.PrepareHeadlessCapture();
-       Require(localForm.SelectedAppearance().Theme=="Light"&&localForm.SelectedAppearance().Layout=="List","Localized default appearance changed");
+       Require(localForm.SelectedAppearance().Theme==(WindowsDark()?"Dark":"Light")&&localForm.SelectedAppearance().Layout=="List","Localized default appearance changed");
        Require(localForm.QaInstallCaption==L.T("Установить")&&localForm.RightToLeftLayout==(lang=="ar"),"Localized installer caption or RTL wrong");
        string png=Child(Path.Combine(root,"installer-previews"),"language-"+lang+".png");
        using(var bitmap=new Bitmap(localForm.Width,localForm.Height)){localForm.DrawToBitmap(bitmap,new Rectangle(0,0,bitmap.Width,bitmap.Height));bitmap.Save(png,ImageFormat.Png);}
@@ -390,11 +395,11 @@ namespace RockmenSetup {
      byte[] oldOptions=Utf8.GetBytes("<AppOptions><Root>"+System.Security.SecurityElement.Escape(oldData)+"</Root><AppearanceTheme>Dark</AppearanceTheme><AppearanceLayout>Focus</AppearanceLayout><QuietMode>true</QuietMode><Password>NOT-EXPORTED</Password></AppOptions>");
      string oldOptionsPath=Child(oldApp,"options-v0.0.9.xml");PutNew(oldOptionsPath,oldOptions);
      using(var updateForm=new SetupForm(false,oldApp)){
-      updateForm.PrepareHeadlessCapture();updateForm.QaSetFolder(newApp);
+      updateForm.PrepareHeadlessCapture();updateForm.QaSetFolder(newApp);updateForm.ShowPageForQA(2);
       Require(!updateForm.QaReuseChecked&&updateForm.QaInstallEnabled,"Update handoff must be off by default.");
       updateForm.QaUseOldData(true);
       var chosen=updateForm.SelectedAppearance();
-      Require(updateForm.QaInstallEnabled&&chosen.Theme=="Dark"&&chosen.Layout=="Focus","Validated update handoff does not reflect retained appearance.");
+      Require(updateForm.QaInstallEnabled&&chosen.Theme==(WindowsDark()?"Dark":"Light")&&chosen.Layout=="List","Validated update handoff does not reflect retained appearance.");
       string updatePng=Child(Path.Combine(root,"installer-previews"),"update-handoff.png");
       using(var bitmap=new Bitmap(updateForm.Width,updateForm.Height)){
        updateForm.DrawToBitmap(bitmap,new Rectangle(0,0,bitmap.Width,bitmap.Height));bitmap.Save(updatePng,ImageFormat.Png);
@@ -455,7 +460,7 @@ namespace RockmenSetup {
        && note.Contains("Чужой ярлык оставлен")&&note.Contains("CoopHarbor-Maintenance.exe оставлен"),
       "Uninstall retry or maintenance/foreign shortcut preservation failed.");
      return 0;
-    } catch {return 9;}
+    } catch(Exception e) {try{string failed=Path.GetFullPath(args[1]);if(Path.GetFileName(failed).StartsWith("rockmen-setup-fixture-",StringComparison.Ordinal)&&Directory.Exists(failed))File.WriteAllText(Path.Combine(failed,"QA-failure.txt"),e.GetType().Name+": "+e.Message,Utf8);}catch{}return 9;}
    }
 #endif
    if(Array.Exists(args,x=>x=="--verify-bundle")) {
@@ -475,7 +480,7 @@ namespace RockmenSetup {
    }
 #endif
    L.Use((upgradeFrom==null?null:L.Read(upgradeFrom))??L.Read(Path.GetDirectoryName(Application.ExecutablePath))??L.SystemCode());
-   if(!uninstall)using(var chooser=new LanguageDialog(L.Current)){if(chooser.ShowDialog()!=DialogResult.OK)return 0;L.Use(chooser.SelectedCode);}
+   if(!uninstall)using(var chooser=new LanguageDialog(L.Current)){chooser.Text="CoopHarbor · 1 / 4";chooser.ClientSize=new Size(560,260);ApplyInstallerTheme(chooser,WindowsDark());if(chooser.ShowDialog()!=DialogResult.OK)return 0;L.Use(chooser.SelectedCode);}
    Application.Run(new SetupForm(uninstall,upgradeFrom));
    return 0;
   }
@@ -527,6 +532,24 @@ namespace RockmenSetup {
    protected override void Dispose(bool disposing){if(disposing&&Image!=null){var image=Image;Image=null;image.Dispose();}base.Dispose(disposing);}
   }
 
+  static bool WindowsDark(){try{using(var key=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")){return key!=null&&Convert.ToInt32(key.GetValue("AppsUseLightTheme",1))==0;}}catch{return false;}}
+  [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd,int attr,ref int value,int size);
+  static void ApplyInstallerTheme(Control c,bool dark){
+   Color bg=dark?Color.FromArgb(22,31,45):Color.FromArgb(244,247,252),fg=dark?Color.FromArgb(237,242,250):Color.FromArgb(31,43,61),input=dark?Color.FromArgb(35,47,64):Color.White,accent=dark?Color.FromArgb(58,105,167):Color.FromArgb(41,88,158);
+   c.BackColor=bg;c.ForeColor=fg;
+   if(c is TextBox||c is ComboBox||c is PictureBox)c.BackColor=input;
+   var combo=c as ComboBox;if(combo!=null){combo.DrawMode=DrawMode.OwnerDrawFixed;combo.ItemHeight=32;combo.DrawItem+=(sender,e)=>{if(e.Index<0)return;bool selected=(e.State&DrawItemState.Selected)!=0;Color fill=selected?accent:input;using(var brush=new SolidBrush(fill))e.Graphics.FillRectangle(brush,e.Bounds);TextRenderer.DrawText(e.Graphics,Convert.ToString(combo.Items[e.Index]),combo.Font,e.Bounds,selected?Color.White:fg,TextFormatFlags.VerticalCenter|TextFormatFlags.Left|TextFormatFlags.EndEllipsis);};}
+   var b=c as ButtonBase;if(b!=null){b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=dark?Color.FromArgb(77,99,128):Color.FromArgb(181,194,214);b.FlatAppearance.MouseOverBackColor=dark?Color.FromArgb(52,70,94):Color.FromArgb(219,232,248);b.FlatAppearance.MouseDownBackColor=accent;b.FlatAppearance.CheckedBackColor=accent;if(c is Button){b.BackColor=accent;b.ForeColor=Color.White;}}
+   var link=c as LinkLabel;if(link!=null){link.LinkColor=dark?Color.FromArgb(125,179,255):Color.FromArgb(30,75,150);link.ActiveLinkColor=link.LinkColor;}
+   foreach(Control child in c.Controls)ApplyInstallerTheme(child,dark);
+   var f=c as Form;if(f!=null){Action color=()=>{try{int val=dark?1:0;DwmSetWindowAttribute(f.Handle,20,ref val,4);}catch{}};if(f.IsHandleCreated)color();else f.HandleCreated+=(a,b2)=>color();}
+  }
+  static string FindPriorInstall(){
+   try{using(var all=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall")){if(all==null)return null;string best=null;Version bestV=new Version(0,0),target=Rockmen.UpdateHandoff.VersionOf(ReleaseInfo.Version);foreach(string k in all.GetSubKeyNames()){
+    if(!k.StartsWith("CoopHarbor.Offline.",StringComparison.Ordinal)||k==ProductId)continue;
+    try{using(var entry=all.OpenSubKey(k)){if(entry==null||!Eq(entry.GetValue("Publisher") as string,ReleaseInfo.Publisher))continue;string path=entry.GetValue("InstallLocation") as string,ver=entry.GetValue("DisplayVersion") as string;Version v=Rockmen.UpdateHandoff.VersionOf(ver);if(v>=target||v<=bestV||String.IsNullOrEmpty(path))continue;Rockmen.UpdateHandoff.UpgradeArguments(path,ver);best=path;bestV=v;}}catch{}
+   }return best;}}catch{return null;}
+  }
   sealed class SetupForm:Form {
    readonly Label status; readonly Button go, launch,browse;
    readonly CheckBox shortcut; readonly TextBox folder;
@@ -535,8 +558,9 @@ namespace RockmenSetup {
    readonly AppearancePreview preview;
    readonly bool removing;
    string installedRoot=null;
-   readonly string upgradeSource;
-   CheckBox reuseOldData;
+   string upgradeSource;
+   Panel[] pages; Label stepTitle; Button next,back; int step; readonly bool dark;
+   RadioButton reuseOldData,declineOldData;
    TextBox handoffInfo;
 #if RELEASE_QA
    bool headlessCapture;
@@ -546,104 +570,62 @@ namespace RockmenSetup {
     Location=new Point(-16000,-16000);Show();Application.DoEvents();
    }
 #endif
-   public SetupForm(bool uninstall,string upgradeFrom=null) {
-    upgradeSource=uninstall?null:upgradeFrom;
-    removing=uninstall;
+   public SetupForm(bool uninstall,string upgradeFrom=null,bool? previewDark=null) {
+    dark=previewDark??WindowsDark();removing=uninstall;upgradeSource=uninstall?null:(upgradeFrom??FindPriorInstall());
     Text=uninstall?L.T("Удаление CoopHarbor"):L.T("Установка CoopHarbor ")+ReleaseInfo.Version;L.ApplyDirection(this);
-    StartPosition=FormStartPosition.CenterScreen;
-    FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;MinimizeBox=false;
-    ClientSize=uninstall?new Size(560,310):new Size(1120,760);
-    Font=new Font("Segoe UI",10f);
-    BackColor=Color.FromArgb(242,239,231);
-    ForeColor=Color.FromArgb(29,36,35);
-    try {Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{}
-    var title=new Label{Text=uninstall?"Удаление CoopHarbor":"CoopHarbor "+ReleaseInfo.Version,AutoSize=true,
-     Font=new Font("Segoe UI Semibold",24f),Location=new Point(24,18)};
-    Controls.Add(title);
-    Controls.Add(new Label{Text=L.T("Разработчик: ")+ReleaseInfo.Publisher+" · MIT",AutoSize=true,Location=new Point(26,69)});
-#if !MAINTENANCE
-    if(!uninstall) {
-     var licenseLink=new LinkLabel{Text="Лицензия MIT",AutoSize=true,Location=new Point(1004,28)};
-     licenseLink.Click+=(s,e)=>{try{
-      using(var dlg=new Form{Text=L.T("Лицензия MIT"),StartPosition=FormStartPosition.CenterParent,Size=new Size(650,520)}) {
-       dlg.Controls.Add(new TextBox{Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill,Text=Utf8.GetString(Resource("RockmenPayload.License",ReleaseInfo.LicenseHash,65536))});
-       dlg.ShowDialog(this);
-      }
-     }catch(Exception x){status.Text=L.Message(x.Message);}};
-     Controls.Add(licenseLink);
-    }
-#endif
-    var location=new Label{Text=uninstall?"Из папки:":"1. Папка установки приложения",Location=new Point(26,100),AutoSize=true,Font=new Font("Segoe UI",10f,FontStyle.Bold)};Controls.Add(location);
+    StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;MinimizeBox=false;
+    ClientSize=uninstall?new Size(600,335):new Size(1120,760);Font=new Font("Segoe UI",12f);
+    try{Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{}
+    Controls.Add(new Label{Text=uninstall?"Удаление CoopHarbor":"CoopHarbor "+ReleaseInfo.Version,AutoSize=true,Location=new Point(28,16),Font=new Font("Segoe UI Semibold",25f)});
+    Controls.Add(new Label{Text=L.T("Разработчик: ")+ReleaseInfo.Publisher+" · MIT",AutoSize=true,Location=new Point(31,68),Font=new Font("Segoe UI",11f)});
+    status=new Label{Location=uninstall?new Point(30,204):new Point(29,685),Size=uninstall?new Size(540,54):new Size(510,55),Text=uninstall?"Удаляются только файлы, добавленные Rockmen.":"Без прав администратора. Серверы и игры не скачиваются.",Font=new Font("Segoe UI",10f)};Controls.Add(status);
+    go=new Button{Text=uninstall?"Удалить":"Установить",Location=uninstall?new Point(30,270):new Point(835,684),Size=new Size(240,55),Font=new Font("Segoe UI Semibold",15f)};go.Click+=OnInstallClick;Controls.Add(go);
+    launch=new Button{Text="Открыть CoopHarbor",Location=new Point(770,684),Size=new Size(305,55),Visible=false,Font=new Font("Segoe UI Semibold",15f)};launch.Click+=(s,e)=>{try{if(installedRoot!=null)Process.Start(new ProcessStartInfo(Child(installedRoot,ReleaseInfo.AppName)){WorkingDirectory=installedRoot,UseShellExecute=true});}catch(Exception x){status.Text=L.Message(x.Message);}};Controls.Add(launch);
+    var close=new Button{Text="Закрыть",Location=uninstall?new Point(423,270):new Point(550,684),Size=new Size(126,55)};close.Click+=(s,e)=>Close();Controls.Add(close);CancelButton=close;
     string initial=SuggestedRoot();
 #if MAINTENANCE
     initial=Path.GetDirectoryName(Application.ExecutablePath);
 #endif
-    folder=new TextBox{Text=initial,RightToLeft=RightToLeft.No,Location=new Point(26,123),Size=uninstall?new Size(388,26):new Size(952,26),ReadOnly=uninstall};
-    Controls.Add(folder);
-    browse=new Button{Text="Обзор…",Location=uninstall?new Point(426,121):new Point(990,121),Size=new Size(104,29),
-     UseVisualStyleBackColor=true,Visible=!uninstall};Controls.Add(browse);
-    browse.Click+=(s,e)=>{using(var dialog=new FolderBrowserDialog()){
-     dialog.Description=L.T("Выберите каталог, внутри которого создать папку ")+InstallFolderName+".";
-     if(Directory.Exists(folder.Text))dialog.SelectedPath=folder.Text;
-     if(dialog.ShowDialog(this)==DialogResult.OK)
-      folder.Text=Eq(Path.GetFileName(dialog.SelectedPath),InstallFolderName)?dialog.SelectedPath:Path.Combine(dialog.SelectedPath,InstallFolderName);
-    }};
-    shortcut=new CheckBox{Text="Добавить ярлык в меню «Пуск»",Checked=true,Visible=!uninstall,AutoSize=true,Location=new Point(26,155)};
-    Controls.Add(shortcut);
-    if(!uninstall){
-     Controls.Add(new Label{Text="2. Как будет выглядеть приложение",Location=new Point(26,197),Font=new Font("Segoe UI Semibold",13f),AutoSize=true});
-     themePicker=Picker("Цветовая тема",Appearance.ThemeLabels,26,252);
-     layoutPicker=Picker("Как показывать игры",Appearance.LayoutLabels,26,320);
-     Controls.Add(new Label{Location=new Point(26,367),Size=new Size(292,60),
-      Text="Тему и вид можно менять после установки. Настройки существующей версии сохраняются.",ForeColor=Color.FromArgb(69,83,78)});
-     gamePicker=Picker("Посмотреть оформление игры",Appearance.GameLabels,26,459);
-     Controls.Add(new Label{Location=new Point(26,499),Size=new Size(292,65),
-      Text="Выберите любую игру для просмотра. Это не меняет выбранные параметры установки и не запускает игру.",ForeColor=Color.FromArgb(69,83,78)});
-     Controls.Add(new Label{Text="Настоящий интерфейс приложения",Location=new Point(344,182),Font=new Font("Segoe UI Semibold",12f),AutoSize=true});
-     previewCaption=new Label{Location=new Point(344,209),Size=new Size(750,28),ForeColor=Color.FromArgb(69,83,78)};
-     Controls.Add(previewCaption);
-     preview=new AppearancePreview{Location=new Point(344,242),Size=new Size(750,416)};
-     Controls.Add(preview);
-     Controls.Add(new Label{Text="Нейтральное оформление; снимок увеличивается по клику. Данные сервера демонстрационные.",Location=new Point(344,670),Size=new Size(750,25),ForeColor=Color.FromArgb(69,83,78)});
-     themePicker.SelectedIndexChanged+=(a,b)=>RefreshPreview();
-     layoutPicker.SelectedIndexChanged+=(a,b)=>RefreshPreview();
-     gamePicker.SelectedIndexChanged+=(a,b)=>RefreshPreview();
-     themePicker.SelectedIndex=0;layoutPicker.SelectedIndex=1;gamePicker.SelectedIndex=0;
-     RefreshPreview();
-    }
-    status=new Label{Text=uninstall?"Удаляются только файлы, добавленные Rockmen.": "Без прав администратора. Серверы и игры не скачиваются.",
-     Location=uninstall?new Point(26,187):new Point(26,700),Size=uninstall?new Size(506,65):new Size(655,50)};
-    Controls.Add(status);
-    go=new Button{Text=uninstall?"Удалить":"Установить",Size=new Size(145,36),Location=uninstall?new Point(26,255):new Point(710,710),UseVisualStyleBackColor=true};
-    go.Click+=OnInstallClick;Controls.Add(go);
-    launch=new Button{Text="Открыть CoopHarbor",Size=new Size(245,36),Location=uninstall?new Point(177,255):new Point(710,710),Visible=false,UseVisualStyleBackColor=true};
-    launch.Click+=(s,e)=>{try{if(installedRoot!=null)Process.Start(new ProcessStartInfo(Child(installedRoot,ReleaseInfo.AppName)){WorkingDirectory=installedRoot,UseShellExecute=true});}catch(Exception x){status.Text=L.Message(x.Message);}};Controls.Add(launch);
-    var close=new Button{Text="Закрыть",Size=new Size(104,36),Location=uninstall?new Point(426,255):new Point(990,710),UseVisualStyleBackColor=true};
-    close.Click+=(s,e)=>Close();Controls.Add(close);
+    folder=new TextBox{Text=initial,ReadOnly=uninstall,RightToLeft=RightToLeft.No,Location=uninstall?new Point(30,133):new Point(0,106),Size=uninstall?new Size(515,32):new Size(860,40),Font=new Font("Segoe UI",15f)};
+    browse=new Button{Text="Обзор…",Location=new Point(875,100),Size=new Size(172,49),Visible=!uninstall};browse.Click+=(s,e)=>{using(var d=new FolderBrowserDialog()){d.Description=L.T("Выберите каталог, внутри которого создать папку ")+InstallFolderName+".";if(Directory.Exists(folder.Text))d.SelectedPath=folder.Text;if(d.ShowDialog(this)==DialogResult.OK)folder.Text=Eq(Path.GetFileName(d.SelectedPath),InstallFolderName)?d.SelectedPath:Path.Combine(d.SelectedPath,InstallFolderName);}};
+    shortcut=new CheckBox{Text="Добавить ярлык в меню «Пуск»",Checked=true,AutoSize=true,Location=new Point(0,175),Visible=!uninstall};
+    if(uninstall){Controls.Add(new Label{Text="Из папки:",Location=new Point(30,101),AutoSize=true});Controls.Add(folder);ApplyInstallerTheme(this,dark);L.ApplyLabels(this);return;}
 #if !MAINTENANCE
-    if(upgradeSource!=null){
-     reuseOldData=new CheckBox{Text="Использовать данные старой версии",Checked=false,Location=new Point(26,568),Size=new Size(305,26)};
-     handoffInfo=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,Location=new Point(26,598),Size=new Size(305,98),WordWrap=true};
-     Controls.Add(reuseOldData);Controls.Add(handoffInfo);
-     reuseOldData.CheckedChanged+=(s,e)=>RefreshHandoffUI();
-     folder.TextChanged+=(s,e)=>{if(reuseOldData.Checked)RefreshHandoffUI();};
-     RefreshHandoffUI();
-    }
+    var license=new LinkLabel{Text="Лицензия MIT",Location=new Point(925,35),Size=new Size(160,34)};license.Click+=(s,e)=>{try{using(var dlg=new Form{Text=L.T("Лицензия MIT"),StartPosition=FormStartPosition.CenterParent,Size=new Size(650,520)}){dlg.Controls.Add(new TextBox{Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill,Text=Utf8.GetString(Resource("RockmenPayload.License",ReleaseInfo.LicenseHash,65536))});ApplyInstallerTheme(dlg,dark);dlg.ShowDialog(this);}}catch(Exception x){status.Text=L.Message(x.Message);}};Controls.Add(license);
 #endif
-    CancelButton=close;L.ApplyLabels(this);
+    stepTitle=new Label{Location=new Point(30,103),Size=new Size(1060,46),Font=new Font("Segoe UI Semibold",22f)};Controls.Add(stepTitle);
+    pages=new Panel[3];for(int i=0;i<pages.Length;i++){pages[i]=new Panel{Location=new Point(30,161),Size=new Size(1060,504),Visible=false};Controls.Add(pages[i]);}
+
+    pages[0].Controls.Add(new Label{Text="Без прав администратора. Серверы и игры не скачиваются.",Location=new Point(0,9),Size=new Size(1020,55)});pages[0].Controls.Add(folder);pages[0].Controls.Add(browse);pages[0].Controls.Add(shortcut);
+
+    themePicker=Picker(pages[1],"Цветовая тема",Appearance.ThemeLabels,0,81);layoutPicker=Picker(pages[1],"Как показывать игры",Appearance.LayoutLabels,0,166);gamePicker=Picker(pages[1],"Посмотреть оформление игры",Appearance.GameLabels,0,251);
+    pages[1].Controls.Add(new Label{Text="Тему и вид можно менять после установки.",Location=new Point(0,300),Size=new Size(290,85)});
+    previewCaption=new Label{Location=new Point(316,42),Size=new Size(742,29),Font=new Font("Segoe UI Semibold",12f)};pages[1].Controls.Add(previewCaption);
+    preview=new AppearancePreview{Location=new Point(316,77),Size=new Size(742,418)};pages[1].Controls.Add(preview);
+    themePicker.SelectedIndexChanged+=(a,b)=>RefreshPreview();layoutPicker.SelectedIndexChanged+=(a,b)=>RefreshPreview();gamePicker.SelectedIndexChanged+=(a,b)=>RefreshPreview();themePicker.SelectedIndex=dark?1:0;layoutPicker.SelectedIndex=1;gamePicker.SelectedIndex=0;RefreshPreview();
+
+    pages[2].Controls.Add(new Label{Text="Миры не копируются и не удаляются.",Location=new Point(0,10),Size=new Size(1030,48)});
+    reuseOldData=new RadioButton{Appearance=System.Windows.Forms.Appearance.Button,Text=L.T("Да, использовать данные"),TextAlign=ContentAlignment.MiddleCenter,Location=new Point(0,120),Size=new Size(510,125),Font=new Font("Segoe UI Semibold",22f),Enabled=upgradeSource!=null};
+    declineOldData=new RadioButton{Appearance=System.Windows.Forms.Appearance.Button,Text=L.T("Нет, новая установка"),TextAlign=ContentAlignment.MiddleCenter,Location=new Point(540,120),Size=new Size(510,125),Font=new Font("Segoe UI Semibold",22f),Checked=true};pages[2].Controls.Add(reuseOldData);pages[2].Controls.Add(declineOldData);
+    handoffInfo=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,WordWrap=true,Location=new Point(0,270),Size=new Size(1050,200),Font=new Font("Segoe UI",13f)};pages[2].Controls.Add(handoffInfo);
+    reuseOldData.CheckedChanged+=(s,e)=>RefreshHandoffUI();declineOldData.CheckedChanged+=(s,e)=>RefreshHandoffUI();folder.TextChanged+=(s,e)=>RefreshHandoffUI();
+    back=new Button{Text="Назад",Location=new Point(682,684),Size=new Size(144,55),Font=new Font("Segoe UI Semibold",14f)};back.Click+=(s,e)=>ShowPage(step-1);Controls.Add(back);
+    next=new Button{Text="Далее",Location=new Point(835,684),Size=new Size(240,55),Font=new Font("Segoe UI Semibold",15f)};next.Click+=(s,e)=>{try{if(step==0){string root=InstallRoot(folder.Text);Require(!Directory.Exists(root)||Directory.GetFileSystemEntries(root).Length==0||OwnMarker(root),"Папка установки занята другой версией или файлами. Ничего не перезаписано.");}ShowPage(step+1);}catch(Exception x){status.Text=L.Message(x.Message);}};Controls.Add(next);
+#if !MAINTENANCE
+    if(upgradeSource==null){var find=new Button{Text="Выбрать старую версию…",Location=new Point(0,474),Size=new Size(350,30)};find.Click+=(s,e)=>{using(var d=new FolderBrowserDialog()){if(d.ShowDialog(this)!=DialogResult.OK)return;try{var v=Rockmen.UpdateHandoff.Prepare(d.SelectedPath,InstallRoot(folder.Text),ReleaseInfo.Version);upgradeSource=d.SelectedPath;reuseOldData.Enabled=true;reuseOldData.Checked=true;RefreshHandoffUI();}catch(Exception x){handoffInfo.Text=L.Message(x.Message);}}};pages[2].Controls.Add(find);}
+#endif
+    L.ApplyLabels(this);ApplyInstallerTheme(this,dark);ShowPage(0);RefreshHandoffUI();
    }
-   ComboBox Picker(string label,string[] items,int x,int y){
-    Controls.Add(new Label{Text=label,Location=new Point(x,y-20),AutoSize=true});
-    var picker=new ComboBox{Location=new Point(x,y),Size=new Size(305,29),DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName=label};
-    picker.Items.AddRange(L.Many(items));Controls.Add(picker);return picker;
-   }
+   void ShowPage(int p){if(pages==null||p<0||p>=pages.Length||installedRoot!=null)return;step=p;for(int i=0;i<pages.Length;i++)pages[i].Visible=i==p;string[] captions={"Папка установки приложения","Как будет выглядеть приложение","Использовать данные старой версии"};stepTitle.Text=(p+2)+" / 4  ·  "+L.T(captions[p]);next.Visible=p<2;back.Visible=p>0;go.Visible=p==2;status.Text=L.T("Без прав администратора. Серверы и игры не скачиваются.");if(p==2)RefreshHandoffUI();}
+   ComboBox Picker(Panel page,string label,string[] items,int x,int y){page.Controls.Add(new Label{Text=label,Location=new Point(x,y-31),AutoSize=true,Font=new Font("Segoe UI Semibold",13f)});var picker=new ComboBox{Location=new Point(x,y),Size=new Size(295,36),DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName=label,Font=new Font("Segoe UI",14f)};picker.Items.AddRange(L.Many(items));page.Controls.Add(picker);return picker;}
    internal Appearance SelectedAppearance(){
     return new Appearance(Appearance.Themes[themePicker.SelectedIndex],Appearance.Layouts[layoutPicker.SelectedIndex]);
    }
    internal string CurrentPreviewKey{get{return preview.CurrentKey;}}
 #if RELEASE_QA
+   internal void ShowPageForQA(int page){ShowPage(page);Application.DoEvents();}
    internal void QaSetFolder(string root){folder.Text=root;}
-   internal void QaUseOldData(bool enabled){reuseOldData.Checked=enabled;RefreshHandoffUI();}
+   internal void QaUseOldData(bool enabled){if(enabled)reuseOldData.Checked=true;else declineOldData.Checked=true;RefreshHandoffUI();}
    internal bool QaReuseChecked{get{return reuseOldData.Checked;}}
    internal bool QaInstallEnabled{get{return go.Enabled;}} internal string QaInstallCaption{get{return go.Text;}}
 #endif
@@ -657,25 +639,13 @@ namespace RockmenSetup {
     previewCaption.Text=Appearance.GameLabels[gamePicker.SelectedIndex]+"  /  "+L.T(Appearance.ThemeLabels[themePicker.SelectedIndex])+"  /  "+L.T(Appearance.LayoutLabels[layoutPicker.SelectedIndex]);
     preview.Select(selected,Appearance.Games[gamePicker.SelectedIndex]);
    }
-#if !MAINTENANCE
+
    void RefreshHandoffUI(){
-    if(reuseOldData==null)return;
-    if(!reuseOldData.Checked){
-     go.Enabled=true;themePicker.Enabled=true;layoutPicker.Enabled=true;
-     handoffInfo.Text=L.T("Старая версия: ")+upgradeSource+"\r\n"+L.T("Данные не подключаются автоматически.");
-     return;
-    }
-    themePicker.Enabled=false;layoutPicker.Enabled=false;
-    try{
-     var plan=Rockmen.UpdateHandoff.Prepare(upgradeSource,InstallRoot(folder.Text),ReleaseInfo.Version);
-     int th=Array.IndexOf(Appearance.Themes,plan.Theme),la=Array.IndexOf(Appearance.Layouts,plan.Layout);
-     Require(th>=0&&la>=0,"Старые настройки оформления недопустимы.");
-     themePicker.SelectedIndex=th;layoutPicker.SelectedIndex=la;
-     handoffInfo.Text=L.T("Каталог данных: ")+(String.IsNullOrEmpty(plan.Root)?L.T("не указан в старых настройках"):plan.Root)+"\r\n"+L.T("Старая версия: ")+upgradeSource+"\r\n"+L.T("Миры не копируются и не удаляются. Оформление будет сохранено.");
-     go.Enabled=true;
-    } catch(Exception x){go.Enabled=false;handoffInfo.Text=L.T("Нельзя подключить старые данные: ")+L.Message(x.Message);}
+    if(reuseOldData==null||handoffInfo==null)return;
+    if(!reuseOldData.Checked){go.Enabled=true;handoffInfo.Text=upgradeSource==null?L.T("Старая версия не найдена. Можно выбрать её папку вручную."):L.T("Старая версия: ")+upgradeSource+"\r\n"+L.T("Данные не подключаются автоматически.");return;}
+    try{var plan=Rockmen.UpdateHandoff.Prepare(upgradeSource,InstallRoot(folder.Text),ReleaseInfo.Version);handoffInfo.Text=L.T("Каталог данных: ")+(String.IsNullOrEmpty(plan.Root)?L.T("не указан в старых настройках"):plan.Root)+"\r\n"+L.T("Старая версия: ")+upgradeSource+"\r\n"+L.T("Миры не копируются и не удаляются.");go.Enabled=true;}catch(Exception x){go.Enabled=false;handoffInfo.Text=L.T("Нельзя подключить старые данные: ")+L.Message(x.Message);}
    }
-#endif
+
    void OnInstallClick(object s,EventArgs e) {
     go.Enabled=false;
     try {
@@ -685,11 +655,11 @@ namespace RockmenSetup {
      Rockmen.UpdateHandoff.Plan handoff=null;
      if(!removing&&reuseOldData!=null&&reuseOldData.Checked){
       handoff=Rockmen.UpdateHandoff.Prepare(upgradeSource,InstallRoot(folder.Text),ReleaseInfo.Version);
-      Require(Eq(handoff.Theme,SelectedAppearance().Theme)&&Eq(handoff.Layout,SelectedAppearance().Layout),"Старые настройки изменились. Снимите и снова установите флажок переноса.");
+
      }
      status.Text=removing?Uninstall(folder.Text):Install(folder.Text,shortcut.Checked,SelectedAppearance(),handoff);
      if(!removing){installedRoot=InstallRoot(folder.Text);launch.Visible=true;go.Visible=false;
-      browse.Enabled=false;shortcut.Enabled=false;gamePicker.Enabled=false;themePicker.Enabled=false;layoutPicker.Enabled=false;if(reuseOldData!=null)reuseOldData.Enabled=false;}
+      browse.Enabled=false;shortcut.Enabled=false;gamePicker.Enabled=false;themePicker.Enabled=false;layoutPicker.Enabled=false;if(reuseOldData!=null)reuseOldData.Enabled=false;if(declineOldData!=null)declineOldData.Enabled=false;if(back!=null)back.Enabled=false;}
      folder.ReadOnly=true;
 #endif
     } catch(Exception x){status.Text=L.Message(x.Message);go.Enabled=true;}
