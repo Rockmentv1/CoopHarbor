@@ -1,0 +1,1 @@
+using System; using System.Windows.Forms; internal class UpdaterHarness { [STAThread] static int Main(){ Application.EnableVisualStyles();return Rockmen.UpdateSmoke.Run(); } }

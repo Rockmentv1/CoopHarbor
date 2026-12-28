@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="name">
+<title id="name">CoopHarbor</title>
+<rect x="1" y="1" width="62" height="62" rx="14" fill="#1d2423" stroke="#495952" stroke-width="2"/>
+<path d="M17 16v22q0 12 12 12h6q12 0 12-12V16" fill="none" stroke="#f5e6c7" stroke-width="5.5" stroke-linecap="round"/>
+<circle cx="25" cy="27" r="4.3" fill="#69e0ae"/>
+<circle cx="39" cy="27" r="4.3" fill="#69e0ae"/>
+<path d="M27 39h10" stroke="#69e0ae" stroke-width="3" stroke-linecap="round"/>
+</svg>

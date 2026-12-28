@@ -1,0 +1,48 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.IO;
+using System.Windows.Forms;
+namespace Rockmen {
+public sealed class AsaClusterWindow:Form {
+ readonly Instance i;readonly ComboBox map=new ComboBox(),groups=new ComboBox();readonly TextBox name=new TextBox(),status=new TextBox();readonly Button make,join,add,backup,batch,stopGuide,cancel;System.Threading.CancellationTokenSource batchCancel;Label mapCaption;bool copying;readonly Label role,groupLabel;bool refresh;
+ public AsaClusterWindow(Instance instance){
+  i=instance;Theme.Base(this);Text="Кластер карт · ARK: Survival Ascended";Size=new Size(930,780);MinimumSize=new Size(680,550);
+  var layout=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(18),RowCount=7,ColumnCount=1,AutoScroll=true};Controls.Add(layout);
+  for(int n=0;n<7;n++)layout.RowStyles.Add(new RowStyle(n==4?SizeType.Percent:SizeType.AutoSize,n==4?100:0));
+  var title=Theme.Label("Один кластер, несколько карт",19,true);layout.Controls.Add(title,0,0);
+  var lead=Theme.Label("Каждая карта работает отдельным сервером на этом ПК. CoopHarbor назначает уникальный порт и подключает карты к общей папке переноса. Исходные миры остаются на своих местах.",11);lead.MaximumSize=new Size(820,0);layout.Controls.Add(lead,0,1);
+  var field=new TableLayoutPanel{Dock=DockStyle.Top,AutoSize=true,ColumnCount=2,Margin=new Padding(0,7,0,2)};field.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));field.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));layout.Controls.Add(field,0,2);
+  map.DropDownStyle=ComboBoxStyle.DropDown;map.Dock=DockStyle.Fill;map.Items.AddRange(AsaCluster.MapChoices.Cast<object>().ToArray());
+  groups.DropDownStyle=ComboBoxStyle.DropDownList;groups.Dock=DockStyle.Fill;name.Dock=DockStyle.Fill;name.MaxLength=60;
+  role=Theme.Label("",11,true);groupLabel=Theme.Label("Существующий кластер",10);field.Controls.Add(role,0,0);field.Controls.Add(map,1,0);field.Controls.Add(Theme.Label("Название",11),0,1);field.Controls.Add(name,1,1);field.Controls.Add(groupLabel,0,2);field.Controls.Add(groups,1,2);mapCaption=Theme.Label("",10);mapCaption.MaximumSize=new Size(650,0);field.Controls.Add(mapCaption,1,3);
+  var buttons=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,WrapContents=true};
+  make=Theme.Button("Создать кластер",Create,true);join=Theme.Button("Присоединить к выбранному",Join);add=Theme.Button("Добавить карту-сервер",Add,true);
+  backup=Theme.Button("Копия данных переноса",Backup);batch=Theme.Button("Запустить все карты",StartBatch,true);stopGuide=Theme.Button("Штатная остановка карт",StopGuide);cancel=Theme.Button("Не запускать остальные",(s,e)=>{if(batchCancel!=null)batchCancel.Cancel();});cancel.Visible=false;FormClosing+=(s,e)=>{if(copying)e.Cancel=true;};
+  buttons.Controls.AddRange(new Control[]{make,join,add,backup,batch,stopGuide,cancel,Theme.Button("Обновить список",(s,e)=>LoadView())});layout.Controls.Add(buttons,0,3);
+  status.Multiline=true;status.ReadOnly=true;status.WordWrap=true;status.ScrollBars=ScrollBars.Vertical;status.Dock=DockStyle.Fill;status.MinimumSize=new Size(300,120);status.BackColor=Theme.Card;status.ForeColor=Theme.Ink;status.Font=Theme.Font(10);layout.Controls.Add(status,0,4);
+  var advice=Theme.Label("Как играть: установите и запустите обе карты в Rockmen 0.6+. В игре у обелиска или терминала выберите переход на другой сервер и выберите нужную карту. Обе карты должны быть доступны игрокам, иметь совместимую сборку, моды и разрешённые переносы. Игра и моды скачиваются отдельно для каждой установки. Сетевые правила и роутер не меняются. Файлы переноса в общей папке сохраняйте отдельно вместе с мирами.",10);advice.MaximumSize=new Size(820,0);layout.Controls.Add(advice,0,5);
+  var close=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,FlowDirection=FlowDirection.RightToLeft};close.Controls.Add(Theme.Button("Готово",(s,e)=>Close()));layout.Controls.Add(close,0,6);
+  map.TextChanged+=(s,e)=>{mapCaption.Text=AsaCluster.DisplayMap(map.Text);if(!refresh&&add.Visible)name.Text=Suggest(map.Text);};LoadView();
+ }
+ string Suggest(string m){string suffix=" · "+m.Replace("_WP","");return i.Settings.Name.Substring(0,Math.Min(i.Settings.Name.Length,Math.Max(1,60-suffix.Length)))+suffix;}
+ void LoadView(){refresh=true;try{
+  var current=new Instance(i.Root);bool linked=AsaCluster.HasLink(current);
+  make.Visible=join.Visible=groups.Visible=groupLabel.Visible=!linked;add.Visible=backup.Visible=batch.Visible=stopGuide.Visible=linked;
+  groups.Items.Clear();if(!linked)groups.Items.AddRange(AsaCluster.Groups(current).Cast<object>().ToArray());if(groups.Items.Count>0)groups.SelectedIndex=0;
+  bool idle=true;try{current.EnsureIdle();}catch{idle=false;}
+  role.Text=linked?"Карта для нового сервера":"Карта этого сервера";
+  map.Text=linked?(AsaCluster.MapFor(current)=="ScorchedEarth_WP"?"TheIsland_WP":"ScorchedEarth_WP"):AsaCluster.MapFor(current);
+  name.Text=linked?Suggest(map.Text):"Мой кластер";
+  make.Enabled=add.Enabled=backup.Enabled=idle;batch.Enabled=stopGuide.Enabled=linked;join.Enabled=idle&&groups.Items.Count>0;mapCaption.Text=AsaCluster.DisplayMap(map.Text);status.Text=AsaCluster.Status(current)+(idle?"":"\r\nИзменения доступны после штатной остановки выбранной карты.");
+ }catch(Exception e){status.Text=e.Message;make.Enabled=join.Enabled=add.Enabled=backup.Enabled=batch.Enabled=stopGuide.Enabled=false;}finally{refresh=false;}}
+ async void Backup(object s,EventArgs e){if(copying)return;try{copying=true;Enabled=false;UseWaitCursor=true;string zip=await System.Threading.Tasks.Task.Run(()=>AsaCluster.BackupTransfers(i));MessageBox.Show(this,"Архив файлов переноса проверен чтением:"+Environment.NewLine+zip+Environment.NewLine+"Он на том же диске. Скопируйте его вместе с резервными копиями отдельных карт на независимый носитель.","Копия данных переноса",MessageBoxButtons.OK,MessageBoxIcon.Information);}catch(Exception ex){Theme.Error(this,ex);}finally{copying=false;Enabled=true;UseWaitCursor=false;}}
+ async void StartBatch(object s,EventArgs e){if(copying)return;try{var wanted=AsaCluster.ValidateBatch(new Instance(i.Root),true);if(wanted.Length==0){MessageBox.Show(this,"Все карты уже имеют проверенные работающие процессы.");return;}if(!Theme.Confirm(this,"Запустить "+wanted.Length+" установленных карт по очереди? Дополнительной загрузки не будет. Сохраняем существующие миры; если одна карта не запускается, остальные не запускаем автоматически. Уже запрошенные процессы не прерываются."))return;
+ copying=true;batchCancel=new System.Threading.CancellationTokenSource();foreach(var c in new Control[]{make,join,add,backup,batch,stopGuide,map,name,groups})c.Enabled=false;cancel.Visible=true;var p=new Progress<string>(m=>{if(!IsDisposed)status.Text=m;});await System.Threading.Tasks.Task.Run(()=>AsaCluster.StartBatch(i,((IProgress<string>)p).Report,batchCancel.Token));MessageBox.Show(this,"Запуск процессов подтверждён. Дождитесь готовности обеих карт, затем проверьте переход в самой игре.","Кластер");
+ }catch(Exception ex){if(!IsDisposed)Theme.Error(this,ex);}finally{copying=false;if(batchCancel!=null){batchCancel.Dispose();batchCancel=null;}cancel.Visible=false;map.Enabled=name.Enabled=groups.Enabled=true;LoadView();}}
+ void StopGuide(object s,EventArgs e){try{using(var f=new Form()){var p=DialogLayout.Frame(f,"Штатная остановка карт","Сначала сохранение, потом выход. Принудительное завершение не используется.",800,600);p.Controls.Add(DialogLayout.Area(AsaCluster.ClusterStopGuide(new Instance(i.Root)),true),0,2);var b=DialogLayout.Footer(p);b.Controls.Add(Theme.Button("Копировать SaveWorld",(o,x)=>Clipboard.SetText("cheat SaveWorld")));b.Controls.Add(Theme.Button("Копировать DoExit после сохранения",(o,x)=>Clipboard.SetText("cheat DoExit")));b.Controls.Add(Theme.Button("Закрыть",(o,x)=>f.Close()));f.ShowDialog(this);}}catch(Exception ex){Theme.Error(this,ex);}}
+ void Create(object s,EventArgs e){try{if(!Theme.Confirm(this,"Объединить этот сервер в новый кластер «"+name.Text+"» с первой картой "+map.Text+"? Существующий мир не переносится. Профиль будет доступен только в Rockmen 0.6 и новее; копия прежних настроек сохраняется."))return;AsaCluster.Create(i,name.Text,map.Text.Trim());LoadView();}catch(Exception ex){Theme.Error(this,ex);}}
+ void Join(object s,EventArgs e){try{var c=groups.SelectedItem as AsaClusterInfo;if(c==null)return;if(!Theme.Confirm(this,"Разрешить игровым картам кластера «"+c.Name+"» обмениваться игроками и разрешёнными предметами с этим сервером? Существующая карта не перемещается. После привязки этот профиль открывается только в Rockmen 0.6 и новее."))return;AsaCluster.Join(i,c.Id,map.Text.Trim());LoadView();}catch(Exception ex){Theme.Error(this,ex);}}
+ void Add(object s,EventArgs e){try{if(!Theme.Confirm(this,"Создать отдельный профиль "+map.Text+" в этом кластере? Папка и порт будут отдельными; моды и игровой пароль наследуются. Сейчас ничего не скачивается и сервер не запускается."))return;var made=AsaCluster.AddMap(i,map.Text.Trim(),name.Text);LoadView();DialogResult=DialogResult.OK;MessageBox.Show(this,"Профиль создан: "+made.Settings.Name+"\r\nОткройте его в группе ARK и нажмите «Установить», затем «Запустить». Первая карта и новая карта должны работать одновременно.","Следующий шаг",MessageBoxButtons.OK,MessageBoxIcon.Information);Close();}catch(Exception ex){Theme.Error(this,ex);}}
+}
+}

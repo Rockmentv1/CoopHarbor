@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+[ -f "$here/CoopHarbor.CrossPlatform.dll" ] && [ ! -L "$here/CoopHarbor.CrossPlatform.dll" ] || { printf '%s\n' 'Missing preview assembly.' >&2; exit 1; }
+command -v dotnet >/dev/null 2>&1 || { printf '%s\n' 'Install ASP.NET Core Runtime 10.0: https://dotnet.microsoft.com/download/dotnet/10.0' >&2; exit 1; }
+exec dotnet "$here/CoopHarbor.CrossPlatform.dll" "$@"

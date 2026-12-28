@@ -1,0 +1,17 @@
+# Strict Windows output exclusions
+/*.exe
+/*.exe.config
+/*.log
+/*.zip
+/*.sha256
+/diagnostics-v*/
+/options-v*.xml
+/appearance-v*.txt
+/v0.16/tests/*
+!/v0.16/tests/*.cs
+/v0.16/installer-previews/
+/v0.16/previews/
+/v0.16/installer/*.exe
+/v0.16/installer/*.zip
+/v0.16/installer/*.log
+/v0.16/installer/*.txt
