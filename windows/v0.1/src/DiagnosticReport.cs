@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -15,7 +15,7 @@ namespace Rockmen {
  // The report is built from an allow-list, not from redacting free-form logs.
  // No process command line, log contents, messages, stack traces, IDs, names, paths or machine data.
  internal static class DiagnosticReport {
-  internal const string Version="0.1";
+  internal const string Version="0.1.1";
   internal const string IssuePage="https://github.com/Rockmentv1/CoopHarbor/issues/new";
   internal static readonly string[] Sectors=("admin.ui backup.after-stop backup.import-ui backup.schedule backup.ui console.selection console.skip console.source console.view host.admin-input host.console-input host.console-output host.log-file host.manual-input host.modifier-settings host.native-tail host.observe host.output-callback host.priority host.readiness host.redaction host.state host.stop-request host.launch host.exit host.exit-before-ready host.native-failure host.native-eos-ticket host.native-eos-init host.native-pz-dictionary host.native-pz-fluid host.stop-timeout install install.reuse runtime.launch runtime.operation runtime.recovery backup.manual backup.restore backup.import install.repair-ui install.ui install.update-ui install.steamcmd install.bootstrap install.metadata install.receipt mods.ui runtime.start-ui runtime.stop-ui settings.ui settings.diagnostic ui.appearance ui.callback ui.help ui.mode ui.navigation ui.progress ui.status ui.status.safe ui.storage ui.theme ui.wizard ui.work-begin ui.work-end ui.unhandled process.unhandled unknown test.one test.two test.journal test.other update").Split(' ');
   static readonly string[] Kinds={"fault","recovered","exit","native-failure","install-failure","unhandled"};

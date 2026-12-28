@@ -22,13 +22,13 @@ CoopHarbor: бесплатный менеджер выделенных игро�
 
 Сейчас в Windows-версии доступны четыре игры. В дальнейшем список будет расширяться. Предложить следующую игру можно в [Issues на GitHub](https://github.com/Rockmentv1/CoopHarbor/issues).
 
-## Скачать CoopHarbor 0.1
+## Скачать CoopHarbor
 
 Выберите файл для своей операционной системы и процессора в разделе [Releases](https://github.com/Rockmentv1/CoopHarbor/releases).
 
 | Система | Файл |
 | --- | --- |
-| Windows x64 | `CoopHarbor-0.1-windows-x64.exe` |
+| Windows x64 | `CoopHarbor-0.1.1-windows-x64.exe` |
 | Linux x64 | `CoopHarbor-0.1-linux-x64.tar.gz` |
 | Linux ARM64 | `CoopHarbor-0.1-linux-arm64.tar.gz` |
 | macOS Intel | `CoopHarbor-0.1-macos-x64.tar.gz` |

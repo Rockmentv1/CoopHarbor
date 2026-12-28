@@ -295,6 +295,12 @@ public static class Tests {
   var i=new Instance(root);MarkInstalled(i);return i;
  }
  static void V53(){
+  Test("Production host identity gate uses the executing EXE, not an old release filename",()=>{
+   var i=RuntimeFixture(5,"valheim","production-host-name");string host=System.Windows.Forms.Application.ExecutablePath;string wrong=Path.Combine(fixture,"CoopHarbor-v0.12.1.exe");Set(wrong,"NEVER EXECUTE");
+   Reject(()=>RuntimeBridge.PrepareCore(i,wrong,()=>{},false));
+   var t=RuntimeBridge.PrepareCore(i,host,()=>{},false);Assert(t.HostPath==host&&t.HostHash==Safe.Hash(host)&&i.Run.Phase=="Launching","production gate accepted exact running EXE");
+   Assert(RuntimeBridge.Plan(i,t).FileName==host,"same host planned");
+  });
   Test("schemas v0.1–v0.5 launch plan stays in exact installed root, no transfer, preserves profiles",()=>{
    string host=Path.Combine(fixture,"mock-host-v053.exe");Set(host,"NEVER EXECUTE");
    for(int schema=1;schema<=5;schema++){

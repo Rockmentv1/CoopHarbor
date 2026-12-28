@@ -13,6 +13,7 @@ public sealed class RuntimeTicket {
  public DateTime CreatedUtc;
 }
 public static class RuntimeBridge {
+ static string CurrentHostPath(){return Path.GetFullPath(Application.ExecutablePath);}
  static string TicketPath(Instance i){return Safe.Sub(i.Root,"runtime-launch-v053.xml");}
  static string Owner(Instance i){return Path.GetDirectoryName(Path.GetDirectoryName(i.Root));}
  static string ManifestPath(Instance i){return Safe.Sub(i.Install,@"steamapps\appmanifest_"+i.Settings.Game.AppId+".acf");}
@@ -52,7 +53,7 @@ public static class RuntimeBridge {
  internal static RuntimeTicket PrepareCore(Instance i,string host,Action gate,bool fixture){
   gate();string marker=CheckOwner(i,fixture);IdleCore(i);host=Path.GetFullPath(host);
   if(!File.Exists(host))throw new IOException("Хост текущей версии недоступен.");
-  if(!fixture&&!String.Equals(host,Safe.Sub(Engine.AppDir,"CoopHarbor-v0.12.1.exe"),StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Запуск допускается только хостом v0.12.1.");
+  if(!fixture&&!String.Equals(host,CurrentHostPath(),StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Запуск допускается только текущим исполняемым файлом CoopHarbor.");
   string nh=NativeLaunchPin.Hash(i),ah=ArgHash(i),configHash=Safe.Hash(i.Config),manifestHash=Safe.Hash(ManifestPath(i)),serverHash=Safe.Hash(i.Exe),hostHash=Safe.Hash(host);
   string receipt=Safe.Sub(i.Root,"launch-meta-v053-"+Guid.NewGuid().ToString("N").Substring(0,16));Directory.CreateDirectory(receipt);
   CopyMeta(i.Config,Safe.Sub(receipt,"instance-original.xml"));CopyMeta(i.RunPath,Safe.Sub(receipt,"run-original.xml"));CopyMeta(i.OperationPath,Safe.Sub(receipt,"operation-original.xml"));CopyMeta(TicketPath(i),Safe.Sub(receipt,"ticket-original.xml"));
@@ -62,7 +63,7 @@ public static class RuntimeBridge {
   if(!i.Installed)Engine.SaveOp(i,new InstallState(),"Installed","Проверенный существующий Steam manifest · без загрузки; исходные метаданные сохранены.");
   var ticket=new RuntimeTicket{NativeHash=nh,AsaArgsHash=ah,Nonce=Safe.NewNonce(),Schema=i.Settings.Schema,RootMarker=marker,ConfigPath=i.Config,ConfigHash=configHash,ManifestHash=manifestHash,ServerHash=serverHash,HostPath=host,HostHash=hostHash,CreatedUtc=DateTime.UtcNow};
   Safe.Write(TicketPath(i),ticket);
-  var state=new LaunchState{Nonce=ticket.Nonce,Phase="Launching",UpdatedUtc=DateTime.UtcNow,Detail="Запуск совместимым хостом v0.12.1 на существующем месте."};
+  var state=new LaunchState{Nonce=ticket.Nonce,Phase="Launching",UpdatedUtc=DateTime.UtcNow,Detail="Запуск текущим совместимым хостом на существующем месте."};
   Safe.Write(i.RunPath,state);return ticket;
  }
  internal static ProcessStartInfo Plan(Instance i,RuntimeTicket t){return new ProcessStartInfo{FileName=t.HostPath,Arguments=Safe.Args(new[]{"--host",i.Config,t.Nonce}),WorkingDirectory=i.Root,UseShellExecute=false,CreateNoWindow=false};}
@@ -104,7 +105,7 @@ public static class RuntimeBridge {
   if(s==null||s.Phase!="Ready"&&s.Phase!="Running"&&s.Phase!="FailedActive"&&s.Phase!="StopTimedOut"||!Regex.IsMatch(s.Nonce??"",@"^[a-f0-9]{48}$"))throw new InvalidOperationException("Нет подтверждённого активного сервера.");
   string game=i.Settings.GameKey=="pz"?Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),"cmd.exe"):i.Exe;
   if(!ExactProcess(s.GamePid,s.GameTicks,game))throw new InvalidOperationException("Идентичность игрового процесса не подтверждена.");
-  string host=Safe.Sub(Engine.AppDir,"CoopHarbor-v0.12.1.exe");bool owned=false;
+  string host=CurrentHostPath();bool owned=false;
   if(File.Exists(host)&&ExactProcess(s.HostPid,s.HostTicks,host)&&File.Exists(TicketPath(i))){
    var t=Safe.Read<RuntimeTicket>(TicketPath(i));owned=t.Nonce==s.Nonce&&t.Schema==i.Settings.Schema&&String.Equals(t.ConfigPath,i.Config,StringComparison.OrdinalIgnoreCase)&&String.Equals(t.HostPath,host,StringComparison.OrdinalIgnoreCase)&&t.HostHash==Safe.Hash(host);
   }
@@ -122,7 +123,7 @@ public static class RuntimeBridge {
  public static bool AutomaticStopFor(Instance i){
   if(!Adapters.AutomaticStopFor(i))return false;
   if(i.Settings.GameKey!="7dtd")return true;
-  try{var s=Active(i);string host=Safe.Sub(Engine.AppDir,"CoopHarbor-v0.12.1.exe");return ExactProcess(s.HostPid,s.HostTicks,host);}catch{return false;}
+  try{var s=Active(i);string host=CurrentHostPath();return ExactProcess(s.HostPid,s.HostTicks,host);}catch{return false;}
  }
  public static void RequestStop(Instance i){var s=Active(i);if(!AutomaticStopFor(i))throw new InvalidOperationException(Adapters.StopAdvice(i.Settings.GameKey));var check=i.Run;if(check.Nonce!=s.Nonce||check.HostPid!=s.HostPid||check.HostTicks!=s.HostTicks||check.GamePid!=s.GamePid||check.GameTicks!=s.GameTicks||check.Phase!=s.Phase)throw new IOException("Состояние изменилось.");Safe.Write(i.StopPath,new StopRequest{Nonce=s.Nonce,Utc=DateTime.UtcNow});}
 }
